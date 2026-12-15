@@ -753,7 +753,7 @@ function setStatus(s){const el=document.getElementById('st');
 function softRender(){if(LOCKED)return;const ae=document.activeElement;if(ae&&(ae.tagName==='TEXTAREA'||(ae.tagName==='INPUT'&&!['checkbox','button','submit'].includes(ae.type))||ae.tagName==='SELECT')){pendRender=true;return}
   if(document.getElementById('ov')&&OV.on){pendRender=true;return}render();setStatus('synced')}
 document.addEventListener('focusout',()=>setTimeout(()=>{if(pendRender&&!(document.activeElement&&['TEXTAREA','INPUT','SELECT'].includes(document.activeElement.tagName))){pendRender=false;render()}},50));
-function touch(k){dirty.add(k);lsSave();pendSave();setStatus('saving');clearTimeout(timer);timer=setTimeout(flush,800)}
+function touch(k){SYNC.gen++;syncSoon();dirty.add(k);lsSave();pendSave();setStatus('saving');clearTimeout(timer);timer=setTimeout(flush,800)}
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function flush(){
   if(!db){dirty.clear();setStatus();return}
@@ -1923,6 +1923,23 @@ function qaAdd(){const it=qaParse().filter(r=>!r.err);if(!it.length){toast('追�
     const gid=r.dates.length>1?uid8():null;r.dates.forEach(x=>{const m=md(x);if(!m)return;(m.ev[x]=m.ev[x]||[]).push(Object.assign({time:r.time,title:r.title,cat:r.cat},gid?{gid,gl:r.label}:{}));m.ev[x].sort((a,b)=>(a.time||'99')<(b.time||'99')?-1:1);touched.add(mk(x));ne++})});
   touched.forEach(k=>touch(k));document.getElementById('modal').classList.remove('on');render();toast(`予定${ne}件・ToDo${nt}件を追加しました`)}
 
+// ===== 合体（2つのデータをまとめる） =====
+const MJP=/[ぁ-んァ-ヶ一-龠ー０-９Ａ-Ｚ]/;
+function mergeStr(a,b){if(a===b||!b)return a;if(!a)return b;if(a.startsWith('data:')||b.startsWith('data:'))return a;if(a.includes(b))return a;if(b.includes(a))return b;if(MJP.test(a)||MJP.test(b)||a.length>30||b.length>30)return a+'\n'+b;return a}
+function mKey(x){if(!x||typeof x!=='object'||Array.isArray(x))return null;if(x.id!=null)return 'i:'+x.id;if(x.no!=null&&Object.keys(x).length<=4)return 'n:'+x.no;return null}
+function mergeArr(a,b){const out=a.slice(),idx=new Map(),seen=new Set(a.map(x=>JSON.stringify(x)));a.forEach((x,i)=>{const k=mKey(x);if(k)idx.set(k,i)});
+  b.forEach(y=>{const k=mKey(y);if(k&&idx.has(k)){const i=idx.get(k);out[i]=mergeVal(out[i],y)}else{const js=JSON.stringify(y);if(!seen.has(js)){seen.add(js);out.push(y);if(k)idx.set(k,out.length-1)}}});return out}
+function mergeVal(a,b){if(b===undefined||b===null)return a;if(a===undefined||a===null||a==='')return b;
+  if(Array.isArray(a)&&Array.isArray(b))return mergeArr(a,b);
+  if(typeof a==='object'&&typeof b==='object'&&!Array.isArray(a)&&!Array.isArray(b)){const o=Object.assign({},a);Object.keys(b).forEach(k=>{o[k]=(k in a)?mergeVal(a[k],b[k]):b[k]});return o}
+  if(typeof a==='string'&&typeof b==='string')return mergeStr(a,b);
+  if(typeof a==='boolean'&&typeof b==='boolean')return a||b;
+  return a}
+function mergeAll(o){let n=0;KEYS.forEach(k=>{if(!o[k])return;let nv;
+    if(k==='settings'){const keep=S.settings.sec;nv=fill(k,mergeVal(S[k],o[k]));nv.sec=keep}
+    else nv=fill(k,mergeVal(S[k],o[k]));
+    if(JSON.stringify(nv)!==JSON.stringify(S[k])){S[k]=nv;touch(k);n++}});return n}
+
 // --- ファイル保存（downloads） ---
 async function saveFile(filename,data,fallbackText){let dl=null;try{if(window.claude&&claude.use)dl=await claude.use('downloads')}catch(e){}
   if(dl){try{await dl.save({filename,data});toast('保存しました');return true}catch(e){if(e&&e.code==='declined'){toast('保存をやめました');return false}}}
@@ -2366,9 +2383,9 @@ function openSettings(tab){
     ${H('生徒名を隠す')}<label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" data-a="secopt" data-k="hideNames" ${sc.hideNames?'checked':''}>出欠・記録・チェック・座席で生徒名を「＊＊」にして番号だけ表示</label><div class="mute">授業中に画面を映すときや、人目のある場所で使うとき向け（名簿の編集画面だけは表示）。</div>`;
   }else{
     h+=`<div class="note">保存先：${db&&loaded?'あなたのClaudeアカウント（本人だけが見られる領域）。スマホ・iPad・PCで同じ内容が使えます。':'この端末のブラウザ（オフライン版）。インターネットなしで使えますが、データはこの端末の中だけにあります。ブラウザの「閲覧データの削除」をすると消えるので、週に1回は「💾 ファイルに保存」でバックアップしてください。'}</div>
-    ${H('バックアップ')}<div class="row"><button class="btn ghost sm" data-a="copyjson">データをコピー</button><button class="btn ghost sm" data-a="bkfile">💾 ファイルに保存</button><label class="btn ghost sm" style="cursor:pointer">📂 ファイルから読み込む<input type="file" id="bkin" accept=".json,application/json,text/plain" style="display:none"></label></div><div class="mute">⚠ コピーした文字列には生徒の記録も暗号化されずに入っています。メールや共用の場所には貼らないでください。</div>
+    ${syncUI(H)}${H('バックアップ')}<div class="row"><button class="btn ghost sm" data-a="copyjson">データをコピー</button><button class="btn ghost sm" data-a="bkfile">💾 ファイルに保存</button><label class="btn ghost sm" style="cursor:pointer">📂 ファイルから読み込む<input type="file" id="bkin" accept=".json,application/json,text/plain" style="display:none"></label></div><div class="mute">⚠ コピーした文字列には生徒の記録も暗号化されずに入っています。メールや共用の場所には貼らないでください。</div>
     <label>復元（コピーしたデータを貼り付け）<textarea id="restore" style="min-height:70px" placeholder="{...}"></textarea></label>
-    <button class="btn sm" data-a="restore">このデータで上書き復元</button>
+    <div class="row" style="margin-top:4px"><button class="btn sm" data-a="mergein">このデータと合体（両方残す）</button><button class="btn ghost sm" data-a="restore">このデータで上書き復元</button></div><div class="mute">合体：この端末のデータに、読み込んだデータの予定・ToDo・記録などを足します。同じ日のメモがちがうときは両方を残します。片方で消したものは、もう片方に残っていると戻ってきます。設定と暗証番号はこの端末のものを使います。</div>
     ${gcUI()}
     ${H('カレンダーアプリへ送る')}<div class="mute">行事・予定を、Googleカレンダーに読み込めるファイル（CSV）にします。Googleカレンダーに入れると、iPhoneのカレンダーにも表示でき、通知も受け取れます。</div>
     <label class="row" style="gap:6px;color:var(--ink)"><input type="checkbox" id="csvtodo" checked>期限のあるToDoも入れる</label>
@@ -2630,8 +2647,10 @@ document.addEventListener('click',e=>{
     case 'brkadd':(S.settings.breaks=S.settings.breaks||[]).push({name:'休業',from:'',to:''});touch('settings');openSettings();return;
     case 'brkdel':S.settings.breaks.splice(+el.dataset.i,1);touch('settings');openSettings();render();return;
     case 'close':document.getElementById('modal').classList.remove('on');break;
+    case 'syncon':case 'syncnow':case 'syncoff':case 'synccode':syncAct(a);return;
     case 'bkfile':{S.settings.lastBackup=todayIso;touch('settings');const txt=JSON.stringify(S);saveFile('教師手帳_バックアップ_2027_'+todayIso.replace(/-/g,'')+'.json',txt).then(ok=>{if(!ok){const r=document.getElementById('restore');if(r)r.value=txt;toast('保存できないため、下の欄に表示しました。全選択してコピーしてください')}});return}
     case 'copyjson':{S.settings.lastBackup=todayIso;touch('settings');const txt=JSON.stringify(S);try{navigator.clipboard.writeText(txt).then(()=>toast('コピーしました。メモ帳などに貼って保管してください'),()=>{document.getElementById('restore').value=txt;toast('下の欄に表示しました。全選択してコピーしてください')})}catch(_){document.getElementById('restore').value=txt}return}
+    case 'mergein':{let o;try{o=JSON.parse(document.getElementById('restore').value)}catch(_){toast('データの形式が正しくありません');return}if(!o||typeof o!=='object'||!o.settings){toast('教師手帳のデータではありません');return}if(el.dataset.ok!=='1'){el.dataset.ok='1';el.textContent='合体しますか？（もう一度タップ）';return}const n=mergeAll(o);document.getElementById('modal').classList.remove('on');toast(n?'合体しました（'+n+'か所を更新）':'同じ内容だったので、変わったところはありません');break}
     case 'restore':{let o;try{o=JSON.parse(document.getElementById('restore').value)}catch(_){toast('データの形式が正しくありません');return}
       if(!o||typeof o!=='object'||!o.settings){toast('教師手帳のデータではありません');return}
       if(el.dataset.ok!=='1'){el.dataset.ok='1';el.textContent='本当に上書きしますか？（もう一度タップ）';return}
@@ -2787,11 +2806,85 @@ document.addEventListener('submit',e=>{
 
 // ===== 起動 =====
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+// ===== 自動同期（GitHubの非公開リポジトリ・暗号化） =====
+const SYNC={cfg:null,busy:false,err:'',last:0,gen:0,timer:null,key:null,again:false};
+const SYCFG=LS+'-sync';
+try{SYNC.cfg=JSON.parse(localStorage.getItem(SYCFG)||'null')}catch(e){}
+try{SYNC.last=+(localStorage.getItem(SYCFG+'-last')||0)}catch(e){}
+const SYFILE=()=>'data-'+FY_START.slice(0,4)+'.json';
+const deq=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+function idbKV(){return new Promise((ok,ng)=>{const r=indexedDB.open('techo-sync',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>ok(r.result);r.onerror=()=>ng(r.error)})}
+async function baseGet(){try{const d=await idbKV();return await new Promise(ok=>{const q=d.transaction('kv').objectStore('kv').get(LS);q.onsuccess=()=>ok(q.result||null);q.onerror=()=>ok(null)})}catch(e){return null}}
+async function baseSet(v){try{const d=await idbKV();await new Promise(ok=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').put(v,LS);t.oncomplete=ok;t.onerror=ok})}catch(e){}}
+async function syKey(){if(SYNC.key)return SYNC.key;const c=SYNC.cfg;const base=await crypto.subtle.importKey('raw',te.encode(c.p),'PBKDF2',false,['deriveKey']);
+  SYNC.key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:te.encode('techo-sync-v1:'+c.r.toLowerCase()),iterations:210000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);return SYNC.key}
+async function syEnc(obj){const k=await syKey(),iv=crypto.getRandomValues(new Uint8Array(12));const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},k,te.encode(JSON.stringify(obj)));return JSON.stringify({techo:1,iv:b64(iv),ct:b64(ct)})}
+async function syDec(txt){const o=JSON.parse(txt);if(!o||!o.ct)throw {code:'format'};const k=await syKey();let pt;try{pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:ub64(o.iv)},k,ub64(o.ct))}catch(e){throw {code:'pass'}}return JSON.parse(tdc.decode(pt))}
+async function gh(path,opt={}){const c=SYNC.cfg;const r=await fetch('https://api.github.com/repos/'+c.r+path,Object.assign({cache:'no-store'},opt,{headers:Object.assign({Authorization:'Bearer '+c.t,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'},opt.headers||{})}));return r}
+async function ghGet(){const r=await gh('/contents/'+SYFILE()+'?t='+Date.now());if(r.status===404)return {sha:null,data:null};
+  if(r.status===401||r.status===403)throw {code:'auth'};if(!r.ok)throw {code:'http',status:r.status};const j=await r.json();let b=j.content;
+  if(!b||j.encoding!=='base64'){const r2=await gh('/git/blobs/'+j.sha);if(!r2.ok)throw {code:'http',status:r2.status};b=(await r2.json()).content}
+  const txt=tdc.decode(ub64(String(b).replace(/\s/g,'')));return {sha:j.sha,data:await syDec(txt)}}
+async function ghPut(obj,sha){const body={message:'同期 '+new Date().toLocaleString('ja-JP'),content:btoa(await syEnc(obj))};if(sha)body.sha=sha;
+  const r=await gh('/contents/'+SYFILE(),{method:'PUT',body:JSON.stringify(body),headers:{'Content-Type':'application/json'}});
+  if(r.status===409||r.status===422)return 'conflict';if(r.status===401||r.status===403)throw {code:'auth'};if(!r.ok)throw {code:'http',status:r.status};return 'ok'}
+// 3方向の合体：前回の同期（base）から、どちらが変えたかを見て決める
+function ikey(x){return mKey(x)||('j:'+JSON.stringify(x))}
+function tw(b,l,r){if(deq(l,r))return l;if(deq(l,b))return r;if(deq(r,b))return l;
+  if(l===undefined)return r;if(r===undefined)return l;
+  if(Array.isArray(l)&&Array.isArray(r)){const bm=new Map((Array.isArray(b)?b:[]).map(x=>[ikey(x),x])),lm=new Map(l.map(x=>[ikey(x),x])),rm=new Map(r.map(x=>[ikey(x),x]));const out=[];
+    const one=(k)=>{const bv=bm.get(k),lv=lm.get(k),rv=rm.get(k);if(lv!==undefined&&rv!==undefined)return tw(bv,lv,rv);const v=lv!==undefined?lv:rv;if(bv!==undefined&&deq(v,bv))return undefined;return v};
+    lm.forEach((_,k)=>{const v=one(k);if(v!==undefined)out.push(v)});rm.forEach((_,k)=>{if(!lm.has(k)){const v=one(k);if(v!==undefined)out.push(v)}});return out}
+  if(l&&r&&typeof l==='object'&&typeof r==='object'&&!Array.isArray(l)&&!Array.isArray(r)){const bb=(b&&typeof b==='object'&&!Array.isArray(b))?b:{};const o={};
+    new Set([...Object.keys(l),...Object.keys(r)]).forEach(k=>{const v=tw(bb[k],l[k],r[k]);if(v!==undefined)o[k]=v});return o}
+  if(typeof l==='string'&&typeof r==='string')return mergeStr(l,r);
+  return l}
+function sySnap(){const o={};KEYS.forEach(k=>{o[k]=clone(S[k])});o.settings=Object.assign({},o.settings);delete o.settings.sec;return o}
+function syncSoon(ms){if(!SYNC.cfg)return;clearTimeout(SYNC.timer);SYNC.timer=setTimeout(syncNow,ms==null?6000:ms)}
+async function syncNow(){if(!SYNC.cfg)return;if(SYNC.busy){SYNC.again=true;return}
+  if(!navigator.onLine){SYNC.err='';setStatus();return}
+  if(LOCKED||(encOn()&&!KEY)){return}
+  SYNC.busy=true;SYNC.err='';setStatus();
+  try{for(let n=0;n<4;n++){const g0=SYNC.gen,local=sySnap();const {sha,data}=await ghGet();let merged=local;
+      if(data){const base=await baseGet();merged={};KEYS.forEach(k=>{const v=tw(base?base[k]:undefined,local[k],data[k]);if(v!==undefined)merged[k]=v})}
+      if(SYNC.gen!==g0){n--;await sleep(1500);continue}
+      const keep=S.settings.sec;let ch=0;KEYS.forEach(k=>{if(merged[k]===undefined)return;if(!deq(merged[k],local[k])){S[k]=fill(k,merged[k]);ch++}});if(keep)S.settings.sec=keep;
+      if(ch){lsSave();if(loaded)softRender()}
+      if(!data||!deq(merged,data)){const res=await ghPut(merged,sha);if(res==='conflict'){await sleep(800+Math.random()*1200);continue}}
+      await baseSet(merged);SYNC.last=Date.now();try{localStorage.setItem(SYCFG+'-last',String(SYNC.last))}catch(e){}break}}
+  catch(e){SYNC.err=(e&&e.code)||'net';if(SYNC.err==='pass')toast('同期パスワードがちがいます（⚙︎→データ→自動同期）');else if(SYNC.err==='auth')toast('GitHubのトークンが使えません（期限切れ・権限を確認）')}
+  finally{SYNC.busy=false;setStatus();if(SYNC.again){SYNC.again=false;syncSoon(1500)}}}
+function syncLabel(){if(SYNC.busy)return '☁ 同期中…';if(!navigator.onLine)return '📴 オフライン（この端末に保存済み・つながったら同期）';if(SYNC.err==='pass')return '⚠ 同期パスワードがちがいます';if(SYNC.err==='auth')return '⚠ 同期の設定を確認';if(SYNC.err)return '⚠ 同期できませんでした（あとで再試行）';
+  if(LOCKED||(encOn()&&!KEY))return '🔒 ロック中は同期を休みます';if(SYNC.last){const d=new Date(SYNC.last);return '☁ 同期済み '+d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')}return '☁ 同期待ち'}
+{const _ss=setStatus;setStatus=function(s){_ss(s);if(SYNC.cfg){const el=document.getElementById('st');if(el)el.textContent=syncLabel()}}}
+window.addEventListener('online',()=>syncSoon(500));window.addEventListener('offline',()=>setStatus());
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')syncSoon(300);else if(SYNC.gen&&SYNC.cfg)syncNow()});
+setInterval(()=>{if(document.visibilityState==='visible')syncNow()},90000);
+function syncUI(H){const c=SYNC.cfg;return `${H('自動同期（iPad・iPhone・パソコンをつなぐ）')}`+(c?`<div class="note" style="background:rgba(31,138,99,.12)">✔ 同期オン：${esc(c.r)}／${esc(SYFILE())}<br>${esc(syncLabel())}</div>
+  <div class="row"><button class="btn sm" data-a="syncnow">今すぐ同期</button><button class="btn ghost sm" data-a="synccode">ほかの端末用の設定コードをコピー</button><button class="btn ghost sm" data-a="syncoff">この端末の同期をやめる</button></div>
+  <div class="mute">ネットにつながっているあいだは、書きこむと数秒後に自動で同期します。データは同期パスワードで暗号化してから送るので、GitHubでも中身は読めません。</div>`
+  :`<div class="mute">はじめての端末：下に「設定コード」を貼るか、リポジトリ・トークン・同期パスワードを入れて「同期を始める」。どの端末でも同じ同期パスワードにしてください。</div>
+  <label>設定コード（ほかの端末でコピーしたもの）<input id="sy_code" placeholder="TECHO1:..."></label>
+  <label>リポジトリ<input id="sy_repo" value="ygnybaseball-lang/techo-data"></label>
+  <label>トークン（github_pat_…）<input id="sy_tok" type="password" autocomplete="off"></label>
+  <label>同期パスワード（忘れると誰にも戻せません）<input id="sy_pw" type="password" autocomplete="new-password"></label>
+  <button class="btn sm" style="margin-top:8px" data-a="syncon">同期を始める</button>`)}
+async function syncAct(a){
+  if(a==='syncon'){let r=(document.getElementById('sy_repo').value||'').trim(),t=(document.getElementById('sy_tok').value||'').trim(),p=document.getElementById('sy_pw').value||'';const code=(document.getElementById('sy_code').value||'').trim();
+    if(code){try{const o=JSON.parse(decodeURIComponent(escape(atob(code.replace(/^TECHO1:/,'')))));r=o.r;t=o.t;p=o.p}catch(e){toast('設定コードが正しくありません');return}}
+    if(!/^[\w.-]+\/[\w.-]+$/.test(r)||!t||p.length<4){toast('リポジトリ・トークン・同期パスワード（4文字以上）を入れてください');return}
+    SYNC.cfg={r,t,p};SYNC.key=null;SYNC.err='';toast('つないでいます…');
+    try{await ghGet()}catch(e){const m=e&&e.code==='pass'?'同期パスワードがちがいます':e&&e.code==='auth'?'トークンが使えません（権限・期限を確認）':'GitHubにつながりません';SYNC.cfg=null;SYNC.key=null;toast(m);return}
+    try{localStorage.setItem(SYCFG,JSON.stringify(SYNC.cfg))}catch(e){}await syncNow();toast(SYNC.err?'同期できませんでした':'同期を始めました');openSettings('data');return}
+  if(a==='syncnow'){await syncNow();toast(SYNC.err?'同期できませんでした':'同期しました');openSettings('data');return}
+  if(a==='syncoff'){SYNC.cfg=null;SYNC.key=null;try{localStorage.removeItem(SYCFG)}catch(e){}toast('この端末の同期をやめました（データはこの端末に残っています）');openSettings('data');return}
+  if(a==='synccode'){const code='TECHO1:'+btoa(unescape(encodeURIComponent(JSON.stringify(SYNC.cfg))));try{await navigator.clipboard.writeText(code);toast('コピーしました。自分の別の端末にだけ送ってください')}catch(e){const r=document.getElementById('restore');if(r){r.value=code;toast('下の欄に表示しました。コピーしてください')}}return}}
+
 (function(){const local=lsLoad();if(local){KEYS.forEach(k=>{if(local[k])S[k]=fill(k,local[k])});if(local._stuEnc)STU_ENC=local._stuEnc;try{(JSON.parse(localStorage.getItem(PENDLS)||'[]')||[]).forEach(k=>{if(KEYS.includes(k))dirty.add(k)})}catch(e){}}if(SEC().pinHash)lockNow();if(!location.hash.slice(1))U.tab=UI().start||'day';render();setStatus();
   (async()=>{
-    if(!window.claude||typeof claude.use!=='function'){loaded=true;ensureRepeats();render();setStatus();return}
+    if(!window.claude||typeof claude.use!=='function'){loaded=true;ensureRepeats();render();setStatus();if(SYNC.cfg)syncSoon(300);return}
     try{const [d,u]=await Promise.all([claude.use('db'),claude.use('user')]);if(d&&u){const id=await u.id();if(id){db=d;user_id=id}}}catch(_){}
-    if(!db){loaded=true;ensureRepeats();render();setStatus();return}
+    if(!db){loaded=true;ensureRepeats();render();setStatus();if(SYNC.cfg)syncSoon(300);return}
     setStatus('loading');const seen=new Set();let fin=false;const tm=setTimeout(()=>{if(!fin)toast('データの読み込みに時間がかかっています…')},10000);
     KEYS.forEach(k=>{
       try{UNSUB.push(ref(k).onSnapshot(sn=>{
