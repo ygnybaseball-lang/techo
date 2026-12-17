@@ -636,6 +636,7 @@ html.dark .hpad,html.dark .hpad canvas{filter:none}
 .fus .fh{display:flex;align-items:center;gap:2px;padding:2px 4px;cursor:grab;touch-action:none;background:rgba(0,0,0,.05);font-size:12px;user-select:none;-webkit-user-select:none}.fus .fh button{border:0;background:none;font-size:13px;padding:2px 4px;cursor:pointer;color:#444}.fus .fg{color:#888;letter-spacing:-2px}
 .fus textarea{display:block;width:100%;border:0!important;background:transparent!important;color:#2b2b2b!important;font-size:14px;line-height:1.45;padding:6px 8px;resize:vertical;box-shadow:none!important;min-height:44px}
 .fusg{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}.fusi{border-radius:4px;padding:8px;color:#2b2b2b;box-shadow:1px 3px 8px -3px rgba(0,0,0,.3)}.fusi .mute{color:#6b6b6b}
+.dfold>summary{cursor:pointer;color:var(--acc);font-weight:700;font-size:14px;padding:4px 0;list-style:none}.dfold>summary::-webkit-details-marker{display:none}.dfold>summary::before{content:'▸ ';}.dfold[open]>summary::before{content:'▾ ';}details.card.dfold>.card{box-shadow:none;border:none;padding:8px 0 0;margin:0;border-top:1px dashed var(--line);border-radius:0}
 </style>
 </head>
 <body>
@@ -871,30 +872,28 @@ function vDay(){
   if(U.dash)return h+vDash();
   h+=`<div class="cols"><div>`;
   h+=`<div class="card"><h3>行事・予定${evs.some(isPriv)?`<button class="btn ghost sm" style="margin-left:8px" data-a="hidepriv2" title="プライベートを隠す／見せる">${UI().hidePriv?'🔒':'👁'}</button>`:''}${evs.length?`<button class="btn ghost sm" style="margin-left:auto" data-a="dcp" data-d="${d}">⧉ まとめてコピー</button>`:''}</h3><ul class="list">${evs.length?evs.map((e,i)=>`<li>${tag(e.cat)}<div class="main">${e.time?`<b>${esc(e.time)}</b> `:'<span class="mute" style="font-size:11px">終日 </span>'}${e.big?'<b style="color:#d99a00">★</b>':''}${e.big?'<b>'+esc(evT(e))+'</b>':esc(evT(e))}${e.gid?`<div class="mute" style="font-size:11px">${esc(e.gl||'まとめて登録')}</div>`:''}</div>${e.gid?`<button class="btn ghost sm" data-a="evdelg" data-g="${e.gid}" title="まとめて登録した分を全部削除">全部削除</button>`:''}<button class="x" data-a="evcp" data-d="${d}" data-i="${i}" title="コピー・移動" style="font-size:15px">⧉</button><button class="x" data-a="evdel" data-d="${d}" data-i="${i}">✕</button></li>`).join(''):'<li class="empty">予定はありません</li>'}</ul>
-  <form class="add" data-form="ev"><div class="row"><select name="pre" id="evpre" data-f="evpre" style="flex:1;min-width:160px"><option value="">★ 大きな行事をえらぶ…</option>${BIGEV.map(([g,a])=>`<optgroup label="${g}">${a.map(x=>`<option>${x}</option>`).join('')}</optgroup>`).join('')}</select><select name="days" id="evdays" title="何日間">${[1,2,3,4,5].map(n=>`<option value="${n}">${n===1?'1日':n+'日間'}</option>`).join('')}</select></div>
+  <details class="dfold" data-fold="evadd"${FOLD("evadd")}><summary>＋ 予定を追加</summary><form class="add" data-form="ev"><div class="row"><select name="pre" id="evpre" data-f="evpre" style="flex:1;min-width:160px"><option value="">★ 大きな行事をえらぶ…</option>${BIGEV.map(([g,a])=>`<optgroup label="${g}">${a.map(x=>`<option>${x}</option>`).join('')}</optgroup>`).join('')}</select><select name="days" id="evdays" title="何日間">${[1,2,3,4,5].map(n=>`<option value="${n}">${n===1?'1日':n+'日間'}</option>`).join('')}</select></div>
   <div class="row" id="evoffrow" style="display:none"><label class="mute" style="display:flex;gap:6px;align-items:center"><input type="checkbox" name="off" id="evoff" value="1" style="width:auto">この日は授業なし（時数に数えない）</label></div>
-  <div class="row"><input name="time" type="time" style="width:110px">${catSel('cat',Object.keys(CATS),'行事')}</div><div class="row"><input name="title" class="grow" placeholder="例：職員会議／学年集会" required><button class="btn">追加</button></div></form></div>`;
+  <div class="row"><input name="time" type="time" style="width:110px">${catSel('cat',Object.keys(CATS),'行事')}</div><div class="row"><input name="title" class="grow" placeholder="例：職員会議／学年集会" required><button class="btn">追加</button></div></form></details></div>`;
   const bk=breakOf(d),nd=normalDay(d),sw=+(m.sw[d]||0);
   const swSel=`<select data-f="sw" style="font-size:13px;padding:4px 6px"><option value="">${nd?'通常（'+WD[w]+'曜の時間割）':'授業なし'}</option>${[1,2,3,4,5].map(n=>`<option value="${n}" ${sw===n?'selected':''}>${WD[n]}曜の時間割${nd?'に変更':'で授業'}</option>`).join('')}</select>`;
   if(!nd&&!sw)h+=`<div class="card"><h3>時間割</h3><div class="empty">${HOL[d]?esc(HOL[d]):bk?esc(bk.name):'土日'}のため授業なし</div><div class="row" style="margin-top:6px"><span class="mute">授業日にする：</span>${swSel}</div></div>`;
   else{
     const off=!!m.off[d];
-    if(isSchoolDay(d))h+=hrCard(d);
     h+=`<div class="card"><h3>時間割と授業メモ</h3><div class="row" style="margin:-2px 0 6px;gap:10px;align-items:center">${swSel}<label class="mute" style="font-weight:400;display:flex;align-items:center;gap:4px"><input type="checkbox" data-a="dayoff" ${off?'checked':''}>この日は授業なし</label>${!off&&isSchoolDay(d)?`<label class="mute" style="font-weight:400;display:flex;align-items:center;gap:4px"><input type="checkbox" data-a="daycut" ${isCut(d)?'checked':''}>午後カット</label><select data-f="dayn" data-d="${d}" style="font-size:13px">${[...Array(periods())].map((_,k)=>periods()-k).filter(k=>k>=1).map(k=>`<option value="${k}" ${dayN(d)===k?'selected':''}>${k}限まで</option>`).join('')}</select>`:''}</div>`;
     if(off)h+=`<div class="empty">時数に数えません</div>`;
     else for(let p=1;p<=periods();p++){const pt=ptime(p);if(isCut(d)&&p>=cutFrom()){h+=`<div class="period" style="opacity:.5"><span class="n">${p}</span><span style="grid-column:2/-1" class="mute">午後カット（時数に数えません・部活なし）</span></div>`;continue}if(p>dayN(d)){h+=`<div class="period" style="opacity:.45"><span class="n">${p}</span><span style="grid-column:2/-1" class="mute">この日は${dayN(d)}限まで</span></div>`;continue}h+=`<div class="period"><span class="n">${p}${pt.s?`<small>${pt.s}<br>${pt.e||''}</small>`:''}</span>${slotSel(d,p,'psel')}<input data-f="plan" data-p="${p}" value="${esc(plan[p]||'')}" placeholder="内容・持ち物・連絡"><span class="pbt">${effCls(d,p)&&/英/.test(effCls(d,p))&&visOf(d).some(v=>/ALT/i.test(v.n))?`<button class="btn ghost ${altOn(d,p)?'has':''}" data-a="altx" data-d="${d}" data-p="${p}" title="ALTとのTT（押すと切りかえ）">ALT</button>`:''}${effCls(d,p)?`<button class="btn ghost" data-a="lpick" data-d="${d}" data-p="${p}" title="授業内容をえらぶ">選</button><button class="btn ghost ${prepOn(d,p)?'has':''}" data-a="prep" data-d="${d}" data-p="${p}" title="授業の準備（プリント・機器・持ち物）">${prepOn(d,p)?'✓':'準'}</button><button class="btn ghost" data-a="bumpm" data-d="${d}" data-p="${p}" title="授業がつぶれた時：この授業の予定をずらす">⇥</button>`:''}<button class="btn ghost ${(S.notes.idx||{})['ban-'+d+'-'+p]?'has':''}" data-a="ink" data-id="ban-${d}-${p}" data-t="${jd(d)} ${p}限 板書計画" title="板書計画（手書き）">板</button></span></div>`}
     h+=`<div class="mute" style="margin-top:6px">${isTestDay(d)&&!off?'📝 テストの日：通常の時間割は時数に数えません。テストの時間を時数に入れるときは授業名を選んでください。':'授業名をタップすると、この日だけ変更できます（時数集計に反映）'}</div></div>`;
   }
+  if((normalDay(d)||+(m.sw[d]||0))&&isSchoolDay(d))h+=hrCard(d);
   h+='</div><div>';
   const open=S.todos.items.map((t,i)=>({t,i})).filter(x=>!x.t.done).sort((a,b)=>(a.t.due||'9')<(b.t.due||'9')?-1:1).slice(0,8);
   h+=`<div class="card"><h3>やること</h3><ul class="list">${open.length?open.map(({t})=>todoLi(t)).join(''):'<li class="empty">未完了のToDoはありません</li>'}</ul>
   <form class="add" data-form="todo"><div class="row"><input name="text" class="grow" placeholder="ToDoを追加" required><input type="hidden" name="due" value="${d}"><input type="hidden" name="cat" value="校務"><button class="btn">追加</button></div></form></div>`;
-  if(d===todayIso)h+=workMini()+habitMini();
-  h+=timerCard();
   h+=upcomingCard(d);
-  h+=photoCard(d);
-  h+=inkBtn('d-'+d,jd(d)+' の手書きメモ','この日の手書きメモ');
   h+=`<div class="card"><h3>日誌メモ</h3><textarea data-f="daymemo" placeholder="今日の出来事、気づき、明日への引き継ぎなど" class="memo lined">${esc(m.memo[d]||'')}</textarea></div>`;
+  if(d===todayIso)h+=workMini()+habitMini();
+  h+=`<details class="dfold card" data-fold="more"${FOLD('more',TM.end||TM.paused)}><summary>その他（集中タイマー・写真・手書き）</summary>`+timerCard()+photoCard(d)+inkBtn('d-'+d,jd(d)+' の手書きメモ','この日の手書きメモ')+`</details>`;
   return h+'</div></div>';
 }
 function weekTodo(ws){const we=add(ws,6),I=S.todos.items,inW=t=>t.due&&t.due>=ws&&t.due<=we,wk=I.filter(t=>t.wk===ws),od=I.filter(t=>!t.done&&t.due&&t.due<ws&&ws<=todayIso&&todayIso<=we),dy=I.filter(t=>inW(t)&&t.wk!==ws),all=[...wk,...dy],dn=all.filter(t=>t.done).length;
@@ -1358,6 +1357,9 @@ function ehrNext(d0,nx){const L=[],hr=(S.settings.homeroom||'').replace(/[\s　]
   // 部活
   const cp=(S.club.plan||{})[nx];if(isCut(nx)){}else if(cpActive(cp))L.push(`・${mn}の部活 ${cp.type}${cp.from?' '+t0(cp.from)+(cp.to?'〜'+t0(cp.to):''):''}${cp.to&&cp.wd?'（完全下校 '+t0(gekou(cp.to))+'）':''}`);else if(cp&&/休み/.test(cp.type)||testStop(nx))L.push(`・${mn}は部活休み`);
   return L}
+const FOLDS=(()=>{try{return JSON.parse(localStorage.getItem('techo-folds')||'{}')}catch(e){return {}}})();
+const FOLD=(k,force)=>(force||FOLDS[k])?' open':'';
+document.addEventListener('toggle',e=>{const el=e.target;if(el&&el.dataset&&el.dataset.fold){FOLDS[el.dataset.fold]=el.open?1:0;try{localStorage.setItem('techo-folds',JSON.stringify(FOLDS))}catch(_){}}},true);
 function hrCard(d){const m=md(d),ev=U.hrk==='e',key=ev?'ehr':'shr',txt=((m[key]||{})[d])||'',n=(S.notes.idx||{})[key+'-'+d];
   const rowsOf=L=>L.map((x,i)=>`<div class="mrow"><b>${x.t?t0(x.t)+(x.e?'〜'+t0(x.e):'〜'):(i?'そのあと':'')}</b><span>${esc(x.n)}</span>${x.t&&x.e?`<span class="mute">${tmin(x.e)-tmin(x.t)}分</span>`:x.len?`<span class="mute">${x.len}分</span>`:''}</div>`).join('');
   const VV=visOf(d),VM=((m.vism||{})[d])||{};
