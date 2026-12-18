@@ -639,6 +639,43 @@ html.dark .hpad,html.dark .hpad canvas{filter:none}
 .dfold>summary{cursor:pointer;color:var(--acc);font-weight:700;font-size:14px;padding:4px 0;list-style:none}.dfold>summary::-webkit-details-marker{display:none}.dfold>summary::before{content:'▸ ';}.dfold[open]>summary::before{content:'▾ ';}details.card.dfold>.card{box-shadow:none;border:none;padding:8px 0 0;margin:0;border-top:1px dashed var(--line);border-radius:0}
 .ttbig h3{font-size:17px}.ttbig .period{grid-template-columns:46px 150px 1fr auto;gap:8px;padding:9px 0}.ttbig .period .n{font-size:26px}.ttbig .period .n small{font-size:11px;margin-top:2px}.ttbig select.psel{font-size:19px;padding:8px 2px}.ttbig .period input{font-size:17px;padding:10px 10px}.ttbig .pbt .btn{padding:7px 9px;font-size:14px}@media (max-width:560px){.ttbig .period{grid-template-columns:40px 112px 1fr auto}.ttbig select.psel{font-size:17px}}
 .period.lunch{background:rgba(224,161,0,.09);border-radius:8px}.ttbig .period.lunch{padding:8px 4px}
+
+/* 月間リスト（1日1行） */
+.mlist{padding:4px 0!important;background:var(--card);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.mlr{display:grid;grid-template-columns:58px 1fr 34%;align-items:stretch;border-bottom:1px solid var(--line);min-height:40px}
+.mlr.off{background:rgba(120,110,90,.06)}
+.mlr.today{box-shadow:inset 4px 0 0 var(--tabc,var(--acc))}
+.mld{display:flex;align-items:baseline;gap:5px;padding:8px 6px 6px 12px;cursor:pointer;border-right:1px solid var(--line)}
+.mld b{font-size:18px}.mld span{font-size:12px;color:var(--mute)}
+.mlr.sun .mld,.mlr.hol .mld{color:var(--sun)}.mlr.sat .mld{color:var(--sat)}
+.mle{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;padding:6px 8px;font-size:13.5px;min-width:0}
+.mle .we{border-left:3px solid;padding:1px 6px;cursor:pointer;background:var(--card)}
+.mle .wtd{font-size:13px}
+.mlh{font-size:12px;color:var(--mute)}.mlc{font-size:12.5px;color:var(--mute)}
+.mlm{border:none;border-left:1px dashed var(--line);background:transparent;resize:none;padding:8px;font:inherit;font-size:13.5px;min-height:40px;width:100%}
+.mlw{height:6px;background:var(--line);opacity:.5}
+@media (max-width:699px){.mlr{grid-template-columns:50px 1fr}.mlm{grid-column:1/-1;border-left:none;border-top:1px dashed var(--line)}}
+
+/* ページ間リンク */
+.pgl{display:flex;flex-wrap:wrap;align-items:center;gap:2px 2px;margin:-2px 0 10px;font-size:13.5px}
+.pgl button{border:1px solid var(--line);background:var(--card);color:var(--mute);border-radius:999px;padding:4px 11px;font:inherit;cursor:pointer}
+.pgl button.on{background:var(--tabc,var(--acc));border-color:var(--tabc,var(--acc));color:#fff;font-weight:700}
+.pgl .pgs{color:var(--mute);opacity:.6;padding:0 1px}
+/* 板書計画 */
+.bang{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.bgh{font-weight:700;padding:4px 2px;border-bottom:2px solid var(--line);margin-bottom:4px;cursor:pointer}.bgh.sat{color:var(--sat)}.bgh.sun,.bgh.hol{color:var(--sun)}
+.bgi{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:7px 8px;margin-bottom:5px;font:inherit;font-size:13.5px;cursor:pointer;color:var(--ink)}
+.bgi small{display:block;color:var(--mute);font-size:11.5px}.bgi span{display:block;font-size:11.5px;color:var(--acc);margin-top:2px}
+.bgi.has{border-color:var(--acc);background:var(--accs)}
+/* 校務別スケジュール */
+table.dsch{border-collapse:collapse;min-width:1000px;width:100%;table-layout:fixed;font-size:12.5px}
+table.dsch th,table.dsch td{border:1px solid var(--line);padding:4px;vertical-align:top}
+table.dsch tr:first-child th{cursor:pointer;background:rgba(160,150,120,.12);padding:6px 2px}
+table.dsch th.dc{width:92px;text-align:left;background:rgba(160,150,120,.08)}table.dsch th.dc small{display:block;font-weight:400;color:var(--mute);font-size:11px}
+table.dsch col:first-child{width:92px}
+table.dsch .now{background:var(--accs)}
+.dsi{display:flex;gap:3px;align-items:flex-start;margin-bottom:4px;line-height:1.35}.dsi input{margin:2px 0 0;flex:none}.dsi i{font-style:normal;color:var(--mute);margin-right:3px}
+.dsi.dn span{text-decoration:line-through;color:var(--mute)}.dsi.over span{color:var(--sun)}
 /* ===== iPad Air（縦820px・横1180px）で見やすく ===== */
 @media (min-width:800px) and (max-width:1199px){
   body{font-size:16.5px}
@@ -881,7 +918,7 @@ function render0(){
   document.getElementById('nav').innerHTML=VT.map(([k,l,i])=>`<button data-a="tab" data-v="${k}" class="${U.tab===k?'on':''}" style="--tc:${tabColor(k)};--tt:${tabText(k)}"><b>${i}</b>${l}</button>`).join('');
   document.querySelector('main').style.setProperty('--tabc',tabColor(U.tab)||'var(--acc)');
   const v={cover:vCover,appx:vAppx,day:vDay,week:vWeek,month:vMonth,lesson:vLesson,class:vClass,biz:vBiz}[U.tab]();
-  document.getElementById('app').innerHTML=nowBar()+v+fusLayer();
+  document.getElementById('app').innerHTML=nowBar()+((U.tab==='day'||U.tab==='week'||U.tab==='month')?pgLinks():'')+v+fusLayer();
   ovAttach();mpMount();{const tx=document.getElementById('shtx');if(tx&&U.shdraft&&!tx.value)tx.value=U.shdraft}
 }
 function seg(name,cur,opts){return `<div class="seg">${opts.map(([k,l])=>`<button data-a="seg" data-n="${name}" data-v="${k}" class="${cur===k?'on':''}">${l}</button>`).join('')}</div>`}
@@ -936,7 +973,27 @@ function weekTodo(ws){const we=add(ws,6),I=S.todos.items,inW=t=>t.due&&t.due>=ws
 function todoLi(t){const over=t.due&&t.due<todayIso&&!t.done;return `<li class="${t.done?'done':''}"><input type="checkbox" class="chk" data-a="tdone" data-id="${t.id}" ${t.done?'checked':''}><div class="main">${t.rid?'🔁 ':''}${esc(t.text)}<div class="due ${over?'over':''}">${t.cat?esc(t.cat)+'　':''}${t.due?'期限 '+sd(t.due):''}${t.rem&&!t.done?`<span class="remtag">🔔 ${sd(t.rem.slice(0,10))} ${t0(t.rem.slice(11))}</span>`:''}</div></div>${t.done?'':`<button class="x" data-a="trem" data-id="${t.id}" title="リマインド" style="font-size:15px">${t.rem?'🔔':'🔕'}</button>`}<button class="x" data-a="tdel" data-id="${t.id}">✕</button></li>`}
 
 // --- 予定 ---
-function vMonth(){U.sched=U.mview||'month';return seg('mview',U.sched,[['month','月間'],['cal','年間カレンダー'],['year','年間行事']])+vSched()}
+
+function wkStart(d){return add(d,-((P(d).getDay()-WS()+7)%7))}
+function wkNo(ws){return Math.floor((Math.round((P(ws)-P(FY_START))/864e5)+((P(FY_START).getDay()-WS()+7)%7))/7)+1}
+function pgLinks(){const d=U.tab==='month'?(U.date.slice(0,7)===U.ym?U.date:U.ym+'-01'):U.date,ym=d.slice(0,7),mo=+ym.slice(5),ws=wkStart(d),mv=U.mview||'month',cur=U.tab==='month'?(mv==='cal'||mv==='year'?'year':mv==='list'?'list':'block'):U.tab;
+  const L=[['year','年間','goyear',''],['block',mo+'月 ブロック','gomonth',`data-v="${ym}"`],['list',mo+'月 リスト','golist',`data-v="${ym}"`],['week','第'+wkNo(ws)+'週','goweek',`data-d="${d}"`],['day',sd(d),'goday',`data-d="${d}"`]];
+  return `<div class="pgl">${L.map(([k,l,a,x],i)=>`${i?'<span class="pgs">›</span>':''}<button class="${cur===k?'on':''}" data-a="${a}" ${x}>${l}</button>`).join('')}</div>`}
+function vBan(){const ws=wkStart(U.date),days=[...Array(7)].map((_,k)=>add(ws,k)).filter(isSchoolDay),idx=S.notes.idx||{};
+  let h=`<div class="card"><div class="mh"><button class="arrow" data-a="wmove" data-v="-7">‹</button><div class="t" style="font-size:16px">板書計画　第${wkNo(ws)}週　${sd(ws)} 〜 ${sd(add(ws,6))}</div><button class="arrow" data-a="wmove" data-v="7">›</button></div>`;
+  h+=days.length?`<div class="bang">${days.map(d=>{const ps=[];for(let p=1;p<=periods();p++){const c=effCls(d,p);if(c)ps.push([p,c])}return `<div class="bgd"><div class="bgh ${dayCls(d)}" data-a="goday" data-d="${d}">${sd(d)}</div>${ps.length?ps.map(([p,c])=>{const k='ban-'+d+'-'+p,pl=(md(d).plan[d]||{})[p]||'';return `<button class="bgi ${idx[k]?'has':''}" data-a="ink" data-id="${k}" data-t="${jd(d)} ${p}限 板書計画"><b>${p}限</b> ${esc(c)}${pl?`<small>${esc(pl.slice(0,24))}</small>`:''}<span>${idx[k]?'✍ 書き込みあり':'＋ 書く'}</span></button>`}).join(''):'<div class="mute">授業なし</div>'}</div>`}).join('')}</div>`:'<div class="empty">この週は授業日がありません</div>';
+  h+=`<div class="mute" style="margin-top:6px">1日のページの「板」と同じ手書きページです。授業名は時間割から出ています。</div></div>`;
+  const all=Object.keys(idx).filter(k=>k.startsWith('ban-')).map(k=>{const m=k.match(/^ban-(\d{4}-\d\d-\d\d)-(\d+)$/);return m?[k,m[1],+m[2]]:null}).filter(Boolean).sort((a,b)=>a[1]<b[1]?1:a[1]>b[1]?-1:a[2]-b[2]);
+  h+=`<div class="card"><h3>書いた板書計画（${all.length}）</h3>${all.length?`<ul class="list">${all.map(([k,d,p])=>`<li><span class="mute" style="width:70px;flex:none">${sd(d)}</span><div class="main">${p}限 ${esc(effCls(d,p)||'')}</div><button class="btn ghost sm" data-a="ink" data-id="${k}" data-t="${jd(d)} ${p}限 板書計画">開く</button></li>`).join('')}</ul>`:'<div class="empty">まだありません</div>'}</div>`;
+  return h}
+function vDsch(){const its=S.todos.items.filter(t=>t.due&&t.due>=FY_START&&t.due<=FY_END),cats=TCATS.slice();its.forEach(t=>{if(t.cat&&!cats.includes(t.cat))cats.push(t.cat)});
+  let h=`<div class="card"><h3>校務別スケジュール</h3><form class="add" data-form="todo" style="margin:0"><div class="row"><input name="text" class="grow" placeholder="例：文化委員会 だより原稿／県英研 案内送付" required><input type="date" name="due" min="${FY_START}" max="${FY_END}" required>${catSel('cat',TCATS,U.tcat||'校務')}<button class="btn">追加</button></div></form><div class="mute" style="font-size:12px;margin-top:4px">ToDoと同じデータです。分類（学級・部活・委員会など）ごとに、4月〜3月の流れを見られます。分類の名前は ⚙︎ の設定で変えられます。</div></div>`;
+  h+=`<div class="card" style="padding:0;overflow:auto"><table class="dsch"><tr><th></th>${MONTHS.map(ym=>`<th class="${ym===todayIso.slice(0,7)?'now':''}" data-a="gomonth" data-v="${ym}">${+ym.slice(5)}月</th>`).join('')}</tr>`;
+  cats.forEach(c=>{const ci=its.filter(t=>(t.cat||'その他')===c);if(!ci.length&&!TCATS.includes(c))return;
+    h+=`<tr><th class="dc">${esc(c)}<small>${ci.filter(t=>!t.done).length}件</small></th>${MONTHS.map(ym=>{const x=ci.filter(t=>t.due.startsWith(ym)).sort((a,b)=>a.due<b.due?-1:1);return `<td class="${ym===todayIso.slice(0,7)?'now':''}">${x.map(t=>`<label class="dsi ${t.done?'dn':''} ${!t.done&&t.due<todayIso?'over':''}"><input type="checkbox" data-a="tdone" data-id="${t.id}" ${t.done?'checked':''}><span><i>${+t.due.slice(8)}日</i>${esc(t.text)}</span></label>`).join('')}</td>`}).join('')}</tr>`});
+  h+=`</table></div><div class="mute">月の名前をタップすると、その月のページへ。くり返しのToDoは、作られた分だけ出ます。</div>`;
+  return h}
+function vMonth(){U.sched=U.mview||'month';return seg('mview',U.sched,[['month','月間（ブロック）'],['list','月間（リスト）'],['cal','年間カレンダー'],['year','年間行事']])+vSched()}
 function vWeek(){
   const ws=add(U.date,-((P(U.date).getDay()-WS()+7)%7)),days=[...Array(7)].map((_,k)=>add(ws,k)).filter(s=>UI().weekend||P(s).getDay()%6||isSchoolDay(s)),NP=periods();
   const wn=Math.floor((Math.round((P(ws)-P(FY_START))/864e5)+((P(FY_START).getDay()-WS()+7)%7))/7)+1;
@@ -1000,6 +1057,13 @@ function vSched(){
     <h4>今月の行事</h4>${evl.length?`<ul class="list">${evl.map(x=>m.ev[x].map(e=>`<li data-a="goday" data-d="${x}" style="cursor:pointer;padding:4px 0"><span class="mute" style="width:56px;flex:none">${sd(x)}</span>${tag(e.cat)}<div class="main">${esc(evT(e))}</div></li>`).join('')).join('')}</ul>`:'<div class="empty">—</div>'}
     <h4>今月が期限のToDo</h4><ul class="list">${mt.length?mt.map(todoLi).join(''):'<li class="empty">—</li>'}</ul></div></div>
     <div class="mute" style="margin-top:4px">日付をタップすると、その日のページを開きます</div>`;
+  }else if(U.sched==='list'){
+    const [y,mo]=U.ym.split('-').map(Number),n=new Date(y,mo,0).getDate(),i=MONTHS.indexOf(U.ym),m=S['m-'+U.ym];
+    h+=`<div class="pghead"><div class="big">${mo}</div><div class="ym">${y}<br>月間リスト</div><div class="info"><button class="arrow" data-a="mmove" data-v="-1" ${i<=0?'disabled':''}>‹</button> <button class="arrow" data-a="mmove" data-v="1" ${i>=11?'disabled':''}>›</button></div></div><div class="page mlist">`;
+    for(let dd=1;dd<=n;dd++){const s=U.ym+'-'+pad(dd),dw=P(s).getDay(),ev=m.ev[s]||[],td=S.todos.items.filter(t=>t.due===s),cp=(S.club.plan||{})[s],sc=isSchoolDay(s),bk=breakOf(s);
+      if(dw===WS()&&dd>1)h+=`<div class="mlw"></div>`;
+      h+=`<div class="mlr ${dayCls(s)} ${s===todayIso?'today':''} ${sc?'':'off'}"><div class="mld" data-a="goday" data-d="${s}"><b>${dd}</b><span>${WD[dw]}</span></div><div class="mle">${HOL[s]?`<span class="mlh">${HOL[s]}</span>`:''}${!sc&&bk&&dw%6?`<span class="mlh">${esc(bk.name)}</span>`:''}${isCut(s)?`<span class="mlh">午後カット</span>`:''}${ev.map(e=>`<span class="we" style="border-color:${CATS[e.cat]||'#888'}" data-a="goday" data-d="${s}">${e.big?'★':''}${e.time?esc(e.time)+' ':''}${esc(evT(e))}</span>`).join('')}${cp&&cpActive(cp)?`<span class="mlc">🏀 ${esc(cp.title||'部活')} ${t0(cp.from||'')}${cp.to?'–'+t0(cp.to):''}</span>`:''}${td.map(t=>`<label class="wtd ${t.done?'dn':''}"><input type="checkbox" data-a="tdone" data-id="${t.id}" ${t.done?'checked':''}>${esc(t.text)}</label>`).join('')}</div><textarea class="mlm" data-f="wmemo" data-d="${s}" rows="1" placeholder="メモ">${esc(m.memo[s]||'')}</textarea></div>`}
+    h+=`</div><div class="mute" style="margin-top:4px">1日1行の月間リストです。日付をタップでその日のページへ。メモは1日のページ・週の「日々の記録」と同じです。</div>`;
   }else if(U.sched==='cal'){
     h+=`<div class="pghead"><div class="big" style="font-size:34px">2027</div><div class="ym">年度 年間カレンダー<br>2027年4月 〜 2028年3月</div></div><div class="mini">`;
     MONTHS.forEach(ym=>{const [y,mo]=ym.split('-').map(Number),f=new Date(y,mo-1,1),off=(f.getDay()-WS()+7)%7,n=new Date(y,mo,0).getDate(),m=S['m-'+ym];
@@ -1021,10 +1085,10 @@ function vSched(){
 
 // --- 授業 ---
 function vLesson(){
-  let h=seg('lsub',U.lsub,[['log','授業記録'],['plan','年間計画・進度'],['count','時数集計'],['tt','時間割・授業登録'],['fsl','自由進度'],['score','テスト点数'],['eval','評価計画']]);
+  let h=seg('lsub',U.lsub,[['log','授業記録'],['plan','年間計画・進度'],['count','時数集計'],['tt','時間割・授業登録'],['ban','板書計画'],['fsl','自由進度'],['score','テスト点数'],['eval','評価計画']]);
   if(U.lsub==='score')return h+vScore();
   if(U.lsub==='eval')return h+tmkCard()+vEval();
-  if(U.lsub==='fsl')return h+vFsl();
+  if(U.lsub==='ban')return h+vBan();if(U.lsub==='fsl')return h+vFsl();
   if(U.lsub==='count')return h+vCount();
   if(U.lsub==='plan')return h+vPlan();
   if(U.lsub==='tt'){
@@ -1179,9 +1243,9 @@ function vNotebook(){const it=S.notes.items.slice().sort((a,b)=>a.date<b.date?1:
   return `<div class="card"><h3>新しいページ</h3><form class="add" data-form="nb" style="margin:0"><div class="row"><input name="title" class="grow" placeholder="例：板書計画 Unit 4／部活の作戦ボード／職員会議メモ" required><button class="btn">作成</button></div></form></div>
   <div class="card"><ul class="list">${it.length?it.map(x=>`<li><div class="main" data-a="ink" data-id="n-${x.id}" data-t="${esc(x.title)}" style="cursor:pointer">✍ <b>${esc(x.title)}</b><div class="mute">${sd(x.date)}${(S.notes.idx||{})['n-'+x.id]?'　書き込みあり':''}</div></div><button class="x" data-a="nbdel" data-id="${x.id}">✕</button></li>`).join(''):'<li class="empty">まだページがありません</li>'}</ul></div>`}
 function vBiz(){
-  let h=seg('bsub',U.bsub,[['todo','ToDo'],['fusen','付箋'],['duty','校務分掌'],['meet','会議・面談'],['swap','授業交換'],['work','勤務時間'],['tpl','文面ひな形'],['note','手書きノート'],['club','部活'],['self','わたしの成長'],['hand','引き継ぎ'],['memo','校務メモ']]);
+  let h=seg('bsub',U.bsub,[['todo','ToDo'],['fusen','付箋'],['duty','校務分掌'],['dsch','校務別スケジュール'],['meet','会議・面談'],['swap','授業交換'],['work','勤務時間'],['tpl','文面ひな形'],['note','手書きノート'],['club','部活'],['self','わたしの成長'],['hand','引き継ぎ'],['memo','校務メモ']]);
   if(U.bsub==='self')return h+vSelf()+evalCard();
-  if(U.bsub==='hand')return h+vHand();
+  if(U.bsub==='hand')return h+vHand();if(U.bsub==='dsch')return h+vDsch();
   if(U.bsub==='duty')return h+ncDutyCard()+vDuty();
   if(U.bsub==='fusen')return h+vFusen();
   if(U.bsub==='swap')return h+vSwap();
@@ -2529,7 +2593,7 @@ document.addEventListener('click',e=>{
     case 'carryimp':{let o;try{o=JSON.parse(document.getElementById('carryin').value)}catch(e){toast('形式が正しくありません');return}carryImport(o);render();openSettings('data');return}
     case 'numonly':S.settings.numOnly=el.checked;touch('settings');break;
     case 'clrnames':{if(el.dataset.ok!=='1'){el.dataset.ok='1';el.textContent='本当に消しますか？（もう一度タップ）';return}S.students.list.forEach(x=>x.name='');S.settings.numOnly=true;touch('students');touch('settings');toast('名前をすべて消しました');break}
-    case 'gomonth':U.ym=v;U.mview='month';U.tab='month';window.scrollTo(0,0);break;
+    case 'golist':U.ym=v;U.mview='list';U.tab='month';window.scrollTo(0,0);break;case 'goyear':U.mview='cal';U.tab='month';window.scrollTo(0,0);break;case 'goweek':U.date=el.dataset.d;U.ym=U.date.slice(0,7);U.tab='week';window.scrollTo(0,0);break;case 'gomonth':U.ym=v;U.mview='month';U.tab='month';window.scrollTo(0,0);break;
     case 'search':openSearch();return;
     case 'quick':openQuick();return;
     case 'qadd':qaAdd();return;
