@@ -1104,6 +1104,7 @@ function vDay(){
   <form class="add" data-form="todo"><div class="row"><input name="text" class="grow" placeholder="ToDoを追加" required><input type="hidden" name="due" value="${d}"><input type="hidden" name="cat" value="校務"><button class="btn">追加</button></div></form></div>`;
   h+=upcomingCard(d);
   h+=`<div class="card"><h3>日誌メモ</h3><textarea data-f="daymemo" placeholder="今日の出来事、気づき、明日への引き継ぎなど" class="memo lined">${esc(m.memo[d]||'')}</textarea></div>`;
+  h+=lvDay(d);
   if(d===todayIso)h+=workMini()+habitMini();
   h+=`<details class="dfold card" data-fold="more"${FOLD('more',TM.end||TM.paused)}><summary>その他（集中タイマー・写真・手書き）</summary>`+timerCard()+photoCard(d)+inkBtn('d-'+d,jd(d)+' の手書きメモ','この日の手書きメモ')+`</details>`;
   return h+'</div></div>';
@@ -1553,13 +1554,14 @@ function vNotebook(){const it=S.notes.items.slice().sort((a,b)=>a.date<b.date?1:
   return `<div class="card"><h3>新しいページ</h3><form class="add" data-form="nb" style="margin:0"><div class="row"><input name="title" class="grow" placeholder="例：板書計画 Unit 4／部活の作戦ボード／職員会議メモ" required><button class="btn">作成</button></div></form></div>
   <div class="card"><ul class="list">${it.length?it.map(x=>`<li><div class="main" data-a="ink" data-id="n-${x.id}" data-t="${esc(x.title)}" style="cursor:pointer">✍ <b>${esc(x.title)}</b><div class="mute">${sd(x.date)}${(S.notes.idx||{})['n-'+x.id]?'　書き込みあり':''}</div></div><button class="x" data-a="nbdel" data-id="${x.id}">✕</button></li>`).join(''):'<li class="empty">まだページがありません</li>'}</ul></div>`}
 function vBiz(){
-  let h=seg('bsub',U.bsub,[['todo','ToDo'],['prep','行事の準備'],['fusen','付箋'],['duty','校務分掌'],['dsch','校務別スケジュール'],['meet','会議・面談'],['swap','授業交換'],['work','勤務時間'],['tpl','文面ひな形'],['note','手書きノート'],['club','部活'],['self','わたしの成長'],['hand','引き継ぎ'],['memo','校務メモ']]);
+  let h=seg('bsub',U.bsub,[['todo','ToDo'],['prep','行事の準備'],['fusen','付箋'],['duty','校務分掌'],['dsch','校務別スケジュール'],['meet','会議・面談'],['swap','授業交換'],['work','勤務時間'],['leave','年休'],['tpl','文面ひな形'],['note','手書きノート'],['club','部活'],['self','わたしの成長'],['hand','引き継ぎ'],['memo','校務メモ']]);
   if(U.bsub==='self')return h+vSelf()+evalCard();
   if(U.bsub==='hand')return h+vHand();if(U.bsub==='dsch')return h+vDsch();if(U.bsub==='prep')return h+vPrep();
   if(U.bsub==='duty')return h+ncDutyCard()+vDuty();
   if(U.bsub==='fusen')return h+vFusen();
   if(U.bsub==='swap')return h+vSwap();
   if(U.bsub==='work')return h+vWork();
+  if(U.bsub==='leave')return h+vLeave();
   if(U.bsub==='tpl')return h+vTpl();
   if(U.bsub==='note')return h+vNotebook();
   if(U.bsub==='meet')return h+vMeet();
@@ -2122,19 +2124,32 @@ function dayCopySheet(d){const ev=md(d).ev[d]||[];if(!ev.length){toast('この�
 const LVK=['年休','夏季休暇','特別休暇','振替','その他'];
 const LV=()=>{const w=S.work;w.leave=w.leave||[];w.lv=Object.assign({grant:20,carry:0,cap:5,basis:'cal'},w.lv||{});return w.lv};
 const dayMin=()=>{const st=S.work.std;return Math.max(60,tmin(st.end)-tmin(st.start)-(+st.brk||0))};
-const dh=m=>{const D=dayMin(),d=Math.floor(m/D),r=m-d*D;return (d?d+'日':'')+(r?(d?'':'')+hm(r):'')||'0'};
+const hj=m=>{const h=Math.floor(m/60),r=m%60;return (h?h+'時間':'')+(r?r+'分':'')||'0時間'};
+const dh=m=>{const D=dayMin(),d=Math.floor(m/D),r=m-d*D;return (d?d+'日':'')+(r?hj(r):'')||'0'};
+const lvLen=x=>x.unit==='d'?'1日':x.unit==='half'?'半日':(x.from?t0(x.from)+'〜'+t0(x.to)+' ':'')+hj(x.mins);
+const lvLi=(x,dt)=>`<li>${dt?`<span class="mute" style="width:62px;flex:none">${sd(x.date)}</span>`:''}<div class="main"><span class="tag" style="background:${x.kind==='年休'?'#3d8b6e':'#7a6fb0'}">${esc(x.kind)}</span> ${lvLen(x)}${x.memo?` <span class="mute">${esc(x.memo)}</span>`:''}</div><button class="x" data-a="lvdel" data-id="${x.id}">✕</button></li>`;
+function lvRest(){const L=LV(),pr=lvPeriod(),D=dayMin();return (+L.grant+(+L.carry))*D-S.work.leave.filter(x=>x.kind==='年休'&&x.date>=pr.from&&x.date<=pr.to).reduce((a,x)=>a+x.mins,0)}
+const lvQ=()=>`<select name="q">${[1,2,3,4,5,6,7].map(h=>`<option value="h${h}">${h}時間</option>`).join('')}<option value="half">半日</option><option value="d">1日</option></select>`;
+function lvDay(d){LV();const it=S.work.leave.filter(x=>x.date===d);
+  return `<details class="dfold card" data-fold="lv"${FOLD('lv',it.length)}><summary>🌴 年休・休暇${it.length?'：<b>'+it.map(x=>esc(x.kind)+' '+lvLen(x)).join('、')+'</b>':''}<span class="mute" style="font-size:13px">（年休の残り ${dh(Math.max(0,lvRest()))}）</span></summary>
+  ${it.length?`<ul class="list">${it.map(x=>lvLi(x)).join('')}</ul>`:''}
+  <form class="add" data-form="lv" style="margin-top:6px"><input type="hidden" name="date" value="${d}"><div class="row">${catSel('kind',LVK,'年休')}${lvQ()}<input type="time" name="from" step="900"><span class="mute">から（時刻はなくてもOK）</span></div><div class="row"><input name="memo" class="grow" placeholder="メモ（例：通院、子の行事）"><button class="btn">記録</button></div></form></details>`}
+function vLeave(){const pr=lvPeriod(),yk=S.work.leave.filter(x=>x.kind==='年休'&&x.date>=pr.from&&x.date<=pr.to);const ms=[];let [yy,mm]=pr.from.split('-').map(Number);for(let i=0;i<12;i++){ms.push(yy+'-'+pad(mm));mm++;if(mm>12){mm=1;yy++}}
+  let cum=0;const rows=ms.map(m=>{const a=yk.filter(x=>x.date.startsWith(m)),t=a.reduce((p,x)=>p+x.mins,0),h=a.filter(x=>x.unit==='h').reduce((p,x)=>p+x.mins,0);cum+=t;return `<tr${m===todayIso.slice(0,7)?' style="background:#fff7d6"':''}><th>${+m.slice(5)}月</th><td>${a.length||''}</td><td>${t?dh(t):''}</td><td>${h?hj(h):''}</td><td>${cum?dh(cum):''}</td></tr>`}).join('');
+  return lvCard(1)+`<div class="card"><h3>月ごとの年休（${esc(pr.name)}）</h3><div style="overflow-x:auto"><table class="ct wt"><tr><th>月</th><th>回数</th><th>使った</th><th>うち時間単位</th><th>累計</th></tr>${rows}</table></div><div class="mute" style="font-size:12px;margin-top:6px">1日のページの「🌴 年休・休暇」からも、1時間単位で記録できます。</div></div>`}
 function lvPeriod(){const L=LV(),t=todayIso;if(L.basis==='fy'){const y=+t.slice(0,4)-(+t.slice(5,7)<4?1:0);return {from:y+'-04-01',to:(y+1)+'-03-31',name:y+'年度'}}const y=+t.slice(0,4);return {from:y+'-01-01',to:y+'-12-31',name:y+'年'}}
-function lvCard(){const L=LV(),pr=lvPeriod(),D=dayMin(),it=S.work.leave.filter(x=>x.date>=pr.from&&x.date<=pr.to).sort((a,b)=>a.date<b.date?1:-1),yk=it.filter(x=>x.kind==='年休');
+function lvCard(full){const L=LV(),pr=lvPeriod(),D=dayMin(),it=S.work.leave.filter(x=>x.date>=pr.from&&x.date<=pr.to).sort((a,b)=>a.date<b.date?1:-1),yk=it.filter(x=>x.kind==='年休');
   const used=yk.reduce((a,x)=>a+x.mins,0),hr=yk.filter(x=>x.unit==='h').reduce((a,x)=>a+x.mins,0),total=(+L.grant+(+L.carry))*D,rest=total-used,cap=+L.cap*D;
   return `<div class="card"><h3>🌴 年休（${esc(pr.name)}）</h3>
-  <div class="prog" style="margin-bottom:8px"><div><b>残り</b><span style="font-size:20px;font-weight:700;${rest<D*3?'color:var(--sun)':''}">${dh(Math.max(0,rest))}</span></div><div><b>使った</b>${dh(used)}</div><div><b>うち時間単位</b>${hm(hr)}<div class="mute" style="font-size:10px">上限 ${L.cap}日（${hm(cap)}）${hr>cap*.8?' ⚠':''}</div></div></div>
+  <div class="prog" style="margin-bottom:8px"><div><b>残り</b><span style="font-size:20px;font-weight:700;${rest<D*3?'color:var(--sun)':''}">${dh(Math.max(0,rest))}</span></div><div><b>使った</b>${dh(used)}</div><div><b>うち時間単位</b>${hj(hr)}<div class="mute" style="font-size:10px">上限 ${L.cap}日（${hj(cap)}）${hr>cap*.8?' ⚠':''}</div></div></div>
   <form class="add" data-form="lv"><div class="row"><input type="date" name="date" value="${U.date>=FY_START&&U.date<=FY_END?U.date:todayIso}">${catSel('kind',LVK,'年休')}<select name="unit" id="lvunit"><option value="h">時間で</option><option value="d">1日</option><option value="half">半日</option></select></div>
+  <div class="mute" style="font-size:12px">時間で取るときは、時間数を選ぶか、何時〜何時かを入れてください（1時間単位に切り上げ）。</div>
   <div class="row" id="lvh"><input type="time" name="from" value="15:45" step="900"><span>〜</span><input type="time" name="to" value="16:45" step="900"><span class="mute">または</span><select name="hrs"><option value="">時間数</option>${[1,2,3,4,5,6,7].map(h=>`<option value="${h}">${h}時間</option>`).join('')}</select></div>
   <div class="row"><input name="memo" class="grow" placeholder="メモ（例：通院、子の行事）"><button class="btn">記録</button></div></form>
-  <ul class="list" style="margin-top:6px">${it.length?it.slice(0,15).map(x=>`<li><span class="mute" style="width:62px;flex:none">${sd(x.date)}</span><div class="main"><span class="tag" style="background:${x.kind==='年休'?'#3d8b6e':'#7a6fb0'}">${esc(x.kind)}</span> ${x.unit==='d'?'1日':x.unit==='half'?'半日':(x.from?t0(x.from)+'〜'+t0(x.to)+' ':'')+hm(x.mins)}${x.memo?` <span class="mute">${esc(x.memo)}</span>`:''}</div><button class="x" data-a="lvdel" data-id="${x.id}">✕</button></li>`).join(''):'<li class="empty">まだ記録がありません</li>'}</ul>
+  <ul class="list" style="margin-top:6px">${it.length?it.slice(0,full?999:15).map(x=>lvLi(x,1)).join(''):'<li class="empty">まだ記録がありません</li>'}</ul>
   <details style="margin-top:8px"><summary class="mute">年休の設定（付与・繰越・上限）</summary><div class="row" style="margin-top:6px;gap:6px"><span class="mute">数え方</span><select data-f="lvs" data-k="basis"><option value="cal" ${L.basis==='cal'?'selected':''}>1月〜12月（暦年）</option><option value="fy" ${L.basis==='fy'?'selected':''}>4月〜3月（年度）</option></select></div>
   <div class="row" style="gap:6px;margin-top:6px"><span class="mute">付与</span><input type="number" data-f="lvs" data-k="grant" value="${L.grant}" style="width:64px">日<span class="mute">繰越</span><input type="number" data-f="lvs" data-k="carry" value="${L.carry}" style="width:64px" step="0.5">日<span class="mute">時間単位の上限</span><input type="number" data-f="lvs" data-k="cap" value="${L.cap}" style="width:56px">日</div>
-  <div class="mute" style="font-size:11px;margin-top:4px">1日＝所定の勤務時間（${hm(D)}）で計算します。繰越の時間（例：2日と3時間）は、日数を小数で入れてください（3時間＝${(180/D).toFixed(2)}日）。正式な残りは学校の休暇簿で確認してください。</div></details></div>`}
+  <div class="mute" style="font-size:11px;margin-top:4px">1日＝所定の勤務時間（${hj(D)}）で計算します。繰越の時間（例：2日と3時間）は、日数を小数で入れてください（3時間＝${(180/D).toFixed(2)}日）。正式な残りは学校の休暇簿で確認してください。</div></details></div>`}
 
 // --- 手書き ---
 const PW=1000,PH=1414,INKCOL=['#1e2226','#d12f2f','#2457c5','#1f8a63','#e8770e','#7b3fbf','#d6337c','#8a5a2b','#0f8ca0','#7a7f87'];
@@ -3280,10 +3295,10 @@ document.addEventListener('submit',e=>{
   else if(t==='kdss'){if(!g.name)return;const k=KD(),id=uid8();k.ss.push({id,name:g.name,kind:g.kind==='visit'||/家庭訪問/.test(g.name)?'visit':'kd',from:g.from||'',to:g.to||g.from||''});U.kds=id;U.kdnew=false;touch('students')}
   else if(t==='kdslot'){if(!g.no||!g.date)return;const k=KD();const ord=k.sl.filter(x=>x.sid===g.sid&&x.date===g.date).length;k.sl.push({id:uid8(),sid:g.sid,date:g.date,time:g.time||'',no:g.no,area:g.area||'',ord});touch('students')}
   else if(t==='shlog'){const sel=U.shsel||[];if(!g.text||!sel.length)return;sel.forEach(no=>S.students.notes.push({id:uid8(),no,cat:'所見メモ',sc:g.sc||'',date:g.date||U.date,text:g.text}));touch('students');const hit=sngHit(g.text);toast(sel.length+'人に記録しました'+(hit.length?'（⚠ '+hit.map(x=>x[0]).join('・')+' は所見に書かない表現です）':''));U.shsel=[];U.shdraft=''}
-  else if(t==='lv'){LV();const D=dayMin(),st=S.work.std;let mins=0,from='',to='';if(g.unit==='d')mins=D;else if(g.unit==='half')mins=Math.round(D/2);else if(g.hrs)mins=+g.hrs*60;else if(g.from&&g.to){from=g.from;to=g.to;const a=Math.max(tmin(g.from),tmin(st.start)),b=Math.min(tmin(g.to),tmin(st.end));mins=b-a;const bs=tmin('12:35'),be=tmin('13:20');if(a<bs&&b>be)mins-=(+st.brk||0)}
+  else if(t==='lv'){LV();if(g.q){if(g.q[0]==='h'){g.unit='h';g.hrs=g.q.slice(1)}else g.unit=g.q}const D=dayMin(),st=S.work.std;let mins=0,from='',to='';if(g.unit==='d')mins=D;else if(g.unit==='half')mins=Math.round(D/2);else if(g.hrs){mins=+g.hrs*60;if(g.from){from=g.from;let e=tmin(g.from)+mins;const bs=tmin('12:35');if(tmin(g.from)<bs&&e>bs)e+=(+st.brk||0);to=pad(Math.floor(e/60))+':'+pad(e%60)}}else if(g.from&&g.to){from=g.from;to=g.to;const a=Math.max(tmin(g.from),tmin(st.start)),b=Math.min(tmin(g.to),tmin(st.end));mins=b-a;const bs=tmin('12:35'),be=tmin('13:20');if(a<bs&&b>be)mins-=(+st.brk||0)}
     if(mins<=0){toast('時間を入れてください');return}if(g.unit==='h')mins=Math.ceil(mins/60)*60;const id=uid8(),x={id,date:g.date,kind:g.kind,unit:g.unit,mins,from,to,memo:g.memo||''};
-    const m=md(g.date);if(m){m.ev[g.date]=m.ev[g.date]||[];m.ev[g.date].push({time:from,title:'🌴 '+g.kind+' '+(g.unit==='d'?'1日':g.unit==='half'?'半日':(from?t0(from)+'〜'+t0(to):hm(mins))),cat:'その他',lv:id});m.ev[g.date].sort((p,q)=>(p.time||'99')<(q.time||'99')?-1:1);touch(mk(g.date));x.ev=1}
-    S.work.leave.push(x);touch('work');toast(g.kind+' '+hm(mins)+' を記録しました')}
+    const m=md(g.date);if(m){m.ev[g.date]=m.ev[g.date]||[];m.ev[g.date].push({time:from,title:'🌴 '+g.kind+' '+(g.unit==='d'?'1日':g.unit==='half'?'半日':(from?t0(from)+'〜'+t0(to):hj(mins))),cat:'その他',lv:id});m.ev[g.date].sort((p,q)=>(p.time||'99')<(q.time||'99')?-1:1);touch(mk(g.date));x.ev=1}
+    S.work.leave.push(x);touch('work');toast(g.kind+' '+(g.unit==='d'?'1日':g.unit==='half'?'半日':hj(mins))+' を記録しました（年休の残り '+dh(Math.max(0,lvRest()))+'）')}
   else if(t==='habit'){if(!g.name)return;if(S.self.habits.length>=10){toast('習慣は10個までです');return}S.self.habits.push({id:uid8(),name:g.name});touch('self')}
   else if(t==='goal'){if(!g.text)return;S.self.goals.push({id:uid8(),text:g.text,cat:g.cat,done:false});touch('self')}
   else if(t==='pd'){if(!g.title)return;S.self.pd.push({id:uid8(),date:g.date||todayIso,title:g.title,memo:''});touch('self')}
