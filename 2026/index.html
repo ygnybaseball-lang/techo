@@ -793,6 +793,12 @@ button.stp.on{background:var(--sc);color:#fff}
 .stuck{display:flex;flex-wrap:wrap;gap:6px}.stuck span{border:1px solid var(--line);border-radius:6px;padding:4px 8px;font-size:14px}.stuck b{margin-right:5px;font-size:12px}.stuck i{font-style:normal;color:var(--mute);font-size:12px;margin-left:5px}
 .stuck .sk-ok b{color:var(--ok)}.stuck .sk-warn b{color:var(--warn)}.stuck .sk-ng{border-color:var(--sun)}.stuck .sk-ng b{color:var(--sun)}.stuck .sk-none b{color:var(--mute)}
 .hocard{border-left:4px solid var(--acc)!important}
+
+/* 観点別 */
+table.abct{border-collapse:collapse;font-size:15px}table.abct th,table.abct td{border:1px solid var(--line);padding:5px 10px;text-align:center}table.abct tr:first-child th{background:rgba(160,150,120,.1);font-size:13px}
+table.abct td b{font-size:18px;margin-right:5px}table.abct td small{color:var(--mute);font-size:11.5px}table.abct td.gA b{color:var(--ok)}table.abct td.gC b{color:var(--sun)}
+/* 一覧を大きく */
+@media (min-width:700px){.dashbig .mrow{font-size:16px}.dashbig .card h3{font-size:17px}.dashbig .list li{font-size:16px}}
 /* ===== iPad Air（縦820px・横1180px）で見やすく ===== */
 @media (min-width:800px) and (max-width:1199px){
   body{font-size:16.5px}
@@ -834,7 +840,7 @@ button.stp.on{background:var(--sc);color:#fff}
 const FY_START='2026-04-01',FY_END='2027-03-31';
 const MONTHS=[];for(let i=0;i<12;i++){const y=i<9?2026:2027,m=(i+3)%12+1;MONTHS.push(y+'-'+String(m).padStart(2,'0'))}
 const WD=['日','月','火','水','木','金','土'];
-const HOL={'2026-04-29':'昭和の日','2026-05-03':'憲法記念日','2026-05-04':'みどりの日','2026-05-05':'こどもの日','2026-05-06':'振替休日','2026-07-20':'海の日','2026-08-11':'山の日','2026-09-21':'敬老の日','2026-09-22':'国民の休日','2026-09-23':'秋分の日','2026-10-12':'スポーツの日','2026-11-03':'文化の日','2026-11-23':'勤労感謝の日','2026-01-01':'元日','2026-01-11':'成人の日','2026-02-11':'建国記念の日','2026-02-23':'天皇誕生日','2026-03-21':'春分の日','2026-03-22':'振替休日'};
+const HOL={'2026-04-29':'昭和の日','2026-05-03':'憲法記念日','2026-05-04':'みどりの日','2026-05-05':'こどもの日','2026-05-06':'振替休日','2026-07-20':'海の日','2026-08-11':'山の日','2026-09-21':'敬老の日','2026-09-22':'国民の休日','2026-09-23':'秋分の日','2026-10-12':'スポーツの日','2026-11-03':'文化の日','2026-11-23':'勤労感謝の日','2027-01-01':'元日','2027-01-11':'成人の日','2027-02-11':'建国記念の日','2027-02-23':'天皇誕生日','2027-03-21':'春分の日','2027-03-22':'振替休日'};
 let CATS0={'行事':'#2f6fde','会議':'#7a5af5','授業':'#1f8a63','学級':'#d9781f','部活':'#d6336c','出張':'#0b8fa8','県英研':'#5c6b7a','プライベート':'#e07a5f','その他':'#8a8f96'};
 let CATS=CATS0;
 let TCATS=['学級','授業','部活','県英研','文化委員会','校務','その他'];
@@ -1051,7 +1057,7 @@ function render(){
   if(sc.hideNames&&!(U.tab==='class'&&U.csub==='roster')){const real=S.students.list;S.students.list=real.map(x=>Object.assign({},x,{name:'＊＊'}));try{render0()}finally{S.students.list=real}return}
   render0()}
 function render0(){
-  applySettings();const tv=UI().tabs||{};const VT=TABS.filter(([k])=>k==='day'||tv[k]!==0);if(U.tab!=='cover'&&!VT.some(t=>t[0]===U.tab))U.tab='day';
+  applySettings();if(U._ds===undefined){U._ds=1;if(UI().dashStart&&U.tab==='day')U.dash='1'}const tv=UI().tabs||{};const VT=TABS.filter(([k])=>k==='day'||tv[k]!==0);if(U.tab!=='cover'&&!VT.some(t=>t[0]===U.tab))U.tab='day';
   if(U.tab==='day'||U.tab==='week'||U.tab==='month')U.lastCal=U.tab;
   if(UI().skin==='dtp'&&window.innerWidth>=700){const cur=dtpCur();document.getElementById('nav').innerHTML=DTPN.map(([k,l])=>`<button data-a="dtpnav" data-v="${k}" class="${cur===k?'on':''}">${l}</button>`).join('')}else
   document.getElementById('nav').innerHTML=VT.map(([k,l,i])=>`<button data-a="tab" data-v="${k}" class="${U.tab===k?'on':''}" style="--tc:${tabColor(k)};--tt:${tabText(k)}"><b>${i}</b>${l}</button>`).join('');
@@ -1184,7 +1190,7 @@ function vSched(){
   let h='';
   if(U.sched==='month'){
     const [y,mo]=U.ym.split('-').map(Number),first=new Date(y,mo-1,1),off=(first.getDay()-WS()+7)%7,days=new Date(y,mo,0).getDate(),i=MONTHS.indexOf(U.ym);
-    h+=`<div class="pghead"><div class="big">${mo}</div><div class="ym">${y}<br>${['','January','February','March','April','May','June','July','August','September','October','November','December'][mo]}</div><div class="info"><button class="arrow" data-a="mmove" data-v="-1" ${i<=0?'disabled':''}>‹</button> <button class="arrow" data-a="mmove" data-v="1" ${i>=11?'disabled':''}>›</button><br><button class="btn ghost sm" style="margin-top:4px;font-size:11px" data-a="gcimp" data-v="month" ${GC.busy?'disabled':''}>${GC.busy?'読み込み中…':'📥 Googleから'}</button></div></div><div class="spread wide"><div class="page"><div class="cal">`;
+    h+=`<div class="pghead"><div class="big">${mo}</div><div class="ym">${y}<br>${['','January','February','March','April','May','June','July','August','September','October','November','December'][mo]}</div><div class="info"><button class="arrow" data-a="mmove" data-v="-1" ${i<=0?'disabled':''}>‹</button> <button class="arrow" data-a="mmove" data-v="1" ${i>=11?'disabled':''}>›</button><br><button class="btn ghost sm" style="margin-top:4px;font-size:11px" data-a="gcimp" data-v="month" ${GC.busy?'disabled':''}>${GC.busy?'読み込み中…':'📥 Googleから'}</button> <button class="btn ghost sm" style="margin-top:4px;font-size:11px" data-a="mprint" data-v="${U.ym}">🖨 印刷用PDF</button></div></div><div class="spread wide"><div class="page"><div class="cal">`;
     h+=[...Array(7)].map((_,k)=>WD[(k+WS())%7]).map(x=>`<div class="h">${x}</div>`).join('');
     for(let k=0;k<off;k++)h+='<div class="d blank"></div>';
     const m=S['m-'+U.ym],EM=window.innerWidth>=700?5:3;
@@ -1215,7 +1221,7 @@ function vSched(){
       h+=`<div class="wk" data-a="goday" data-d="${s}"><div class="dd ${dayCls(s)}">${sd(s)}${HOL[s]?`<div style="font-size:11px">${HOL[s]}</div>`:''}</div><div>${ev.map(e=>`<div>${tag(e.cat)} ${e.time?esc(e.time)+' ':''}${esc(evT(e))}</div>`).join('')}${plans.map(p=>`<div class="mute">${p}限 ${esc((S.timetable[P(s).getDay()]||{})[p]||'')}：${esc(pl[p])}</div>`).join('')}${m.memo[s]?`<div class="mute">📝 ${esc(m.memo[s].slice(0,40))}${m.memo[s].length>40?'…':''}</div>`:''}${!ev.length&&!plans.length&&!m.memo[s]?'<span class="mute">—</span>':''}</div></div>`}
     h+='</div>';
   }else{
-    h+=`<div class="card"><h3>年間行事を登録</h3><form class="add" data-form="yev"><div class="row"><input type="date" name="date" value="${U.date}" min="${FY_START}" max="${FY_END}" required>${catSel('cat',Object.keys(CATS),'行事')}</div><div class="row"><input name="title" class="grow" placeholder="例：入学式／修学旅行／定期テスト" required><button class="btn">追加</button></div></form></div>`;
+    h+=`<div class="card"><h3>年間行事を登録<button class="btn ghost sm" style="margin-left:auto" data-a="yprint">🖨 年間行事を印刷用PDFに</button></h3><form class="add" data-form="yev"><div class="row"><input type="date" name="date" value="${U.date}" min="${FY_START}" max="${FY_END}" required>${catSel('cat',Object.keys(CATS),'行事')}</div><div class="row"><input name="title" class="grow" placeholder="例：入学式／修学旅行／定期テスト" required><button class="btn">追加</button></div></form></div>`;
     MONTHS.forEach(ym=>{const m=S['m-'+ym],ds=Object.keys(m.ev).filter(s=>(m.ev[s]||[]).length).sort();
       h+=`<div class="card"><h3>${+ym.slice(5)}月 <span class="mute" style="font-weight:400">${ym.slice(0,4)}</span></h3>${ds.length?`<ul class="list">${ds.map(s=>m.ev[s].map(e=>`<li data-a="goday" data-d="${s}" style="cursor:pointer"><span class="mute" style="width:62px;flex:none">${sd(s)}</span>${tag(e.cat)}<div class="main">${esc(evT(e))}</div></li>`).join('')).join('')}</ul>`:'<div class="empty">—</div>'}</div>`});
   }
@@ -1224,9 +1230,9 @@ function vSched(){
 
 // --- 授業 ---
 function vLesson(){
-  let h=seg('lsub',U.lsub,[['log','授業記録'],['plan','年間計画・進度'],['count','時数集計'],['tt','時間割・授業登録'],['ban','板書計画'],['fsl','自由進度'],['ckr','チェック名簿'],['lseat','授業の座席'],['score','テスト点数'],['eval','評価計画']]);
+  let h=seg('lsub',U.lsub,[['log','授業記録'],['plan','年間計画・進度'],['count','時数集計'],['tt','時間割・授業登録'],['ban','板書計画'],['fsl','自由進度'],['ckr','チェック名簿'],['lseat','授業の座席'],['score','テスト点数'],['eval','評価計画'],['abc','観点別の目安']]);
   if(U.lsub==='score')return h+vScore();
-  if(U.lsub==='eval')return h+tmkCard()+vEval();
+  if(U.lsub==='eval')return h+tmkCard()+vEval();if(U.lsub==='abc')return h+vAbc();
   if(U.lsub==='ban')return h+vBan();if(U.lsub==='ckr')return h+vCkr();if(U.lsub==='lseat')return h+vLseat();if(U.lsub==='fsl')return h+vFsl();
   if(U.lsub==='count')return h+vCount();
   if(U.lsub==='plan')return h+vPlan();
@@ -1287,6 +1293,64 @@ function wkExport(fmt){const f=document.getElementById('hxf').value,t=document.g
   const rows=[['授業','期間の時数（予定）','うち実施（今日まで）',...ms.map(m=>+m.slice(5)+'月')],...[...cl,...Object.keys(R).filter(c=>!cl.includes(c))].filter(c=>R[c]).map(c=>[c,R[c].all,R[c].dn,...ms.map(m=>R[c].m[m]||0)])];
   const txt=rows.map(r=>r.map(v=>q(String(v))).join(sep)).join('\n');
   if(fmt==='csv')saveFile('授業時数_'+f.replace(/-/g,'')+'-'+t.replace(/-/g,'')+'.csv','\ufeff'+txt);else navigator.clipboard.writeText(txt).then(()=>toast('コピーしました。Excelに貼り付けられます'),()=>toast('コピーできませんでした'))}
+
+// ---- 観点別評価の目安 ----
+const KANX=[['k','知識・技能'],['s','思考・判断・表現'],['a','主体的に学習に取り組む態度']];
+const kanOf=n=>/知|技/.test(n)?'k':/思|判|表/.test(n)?'s':/主|態/.test(n)?'a':null;
+function vAbc(){const cl=classes(),c=cl.includes(U.abcls)?U.abcls:(cl.includes(U.lcls)?U.lcls:cl[0]);if(!c)return '<div class="card"><div class="empty">「時間割・授業登録」で授業を登録してください</div></div>';
+  const th=S.settings.abcTh||{A:80,B:50},tests=(S.lessons.scores||[]).filter(t=>t.cls===c),cks=(S.lessons.ck||[]).filter(k=>k.cls===c&&k.kan),MP={'◎':100,'○':75,'△':50,'✕':25};
+  const n=Math.max(0,...tests.map(t=>+t.n||0),...cks.map(k=>+k.n||0));
+  const src={k:[],s:[],a:[]};tests.forEach(t=>scParts(t).forEach((pp,i)=>{const kk=kanOf(pp.n);if(kk)src[kk].push(['t',t,i,pp])}));cks.forEach(k=>src[k.kan].push(['c',k]));
+  const val=(no,x)=>{if(x[0]==='t'){const r=(x[1].sc||{})[no];if(!r||r.ab)return null;const v=r.p&&r.p[x[2]];return v===''||v==null||isNaN(+v)?null:+v/(+x[3].max||100)*100}const r=x[1].v[no]||{},vs=x[1].cols.map(c0=>MP[r[c0.id]]).filter(v=>v!=null);return vs.length?vs.reduce((a,b)=>a+b,0)/vs.length:null};
+  const grade=v=>v==null?'':v>=th.A?'A':v>=th.B?'B':'C';
+  let h=`<div class="chips">${cl.map(x=>`<button class="chip ${x===c?'on':''}" data-a="abcls" data-v="${esc(x)}" style="border-left:4px solid ${clsColor(x)}">${esc(x)}</button>`).join('')}</div>`;
+  h+=`<div class="card"><h3>${esc(c)} 観点別評価の目安<span style="margin-left:auto"></span>${n?`<button class="btn ghost sm" data-a="abccopy" data-v="${esc(c)}">⧉ 表計算用にコピー</button>`:''}</h3>
+  <div class="row" style="font-size:14px"><span class="mute">A</span><input type="number" data-f="abcth" data-k="A" value="${th.A}" style="width:64px">%以上　<span class="mute">B</span><input type="number" data-f="abcth" data-k="B" value="${th.B}" style="width:64px">%以上　<span class="mute">それより下はC</span></div>
+  <div class="mute" style="font-size:12.5px;margin:6px 0">使うもの：${KANX.map(([k,l])=>`<b>${l}</b> ${src[k].length?src[k].map(x=>x[0]==='t'?esc(x[1].name)+'（'+esc(x[3].n)+'）':esc(x[1].title)).join('、'):'<span style="color:var(--sun)">なし</span>'}`).join('　')}</div>`;
+  if(!n)return h+`<div class="empty">このクラスのテスト点数か、観点を決めたチェック名簿がまだありません。<br>テスト点数は「知・技 60、思・判・表 40」のように観点ごとに分けて入れると使えます。チェック名簿は、名簿の上で観点を選びます。</div></div>`;
+  h+=`<div style="overflow-x:auto"><table class="abct"><tr><th>番号</th>${KANX.map(([,l])=>`<th>${l}</th>`).join('')}</tr>`;
+  for(let no=1;no<=n;no++){h+=`<tr><th>${no}</th>${KANX.map(([k])=>{const vs=src[k].map(x=>val(String(no),x)).filter(v=>v!=null);const v=vs.length?vs.reduce((a,b)=>a+b,0)/vs.length:null,g=grade(v);return `<td class="g${g}">${g?`<b>${g}</b><small>${Math.round(v)}%</small>`:'<span class="mute">—</span>'}</td>`}).join('')}</tr>`}
+  h+=`</table></div><div class="mute" style="font-size:12px;margin-top:6px">テストは観点ごとの得点率、チェック名簿は ◎100・○75・△50・✕25 として平均しています。あくまで目安です。授業中の様子やノート・振り返りもあわせて、先生が決めてください。</div></div>`;
+  return h}
+function abcCopy(c){const cur=U.abcls;U.abcls=c;const div=document.createElement('div');div.innerHTML=vAbc();U.abcls=cur;const rows=[...div.querySelectorAll('table.abct tr')].map(tr=>[...tr.children].map(td=>{const b=td.querySelector('b');return b?b.textContent:td.textContent.trim()}).join('\t'));copyText(rows.join('\n'),'コピーしました。Excelに貼り付けられます')}
+// ---- 行事の準備チェックリスト ----
+const PREPT={'修学旅行':'60:しおり原稿の作成\n45:班・部屋割りの決定\n30:保護者説明会の資料\n21:しおりの印刷\n14:持ち物の連絡（学年通信）\n7:健康調査票の回収\n3:最終の打ち合わせ\n1:持ち物の最終確認\n-1:お礼状・ふりかえり',
+ '体育祭':'30:種目と出場者の決定\n21:係分担の決定\n14:練習計画を配る\n7:用具の確認\n3:プログラムの印刷\n1:前日準備・テント\n-1:片付けとふりかえり',
+ '文化祭（合唱・展示）':'45:クラスの出し物を決める\n30:練習計画\n14:展示物の下書き\n7:リハーサル\n3:会場準備の確認\n1:前日準備\n-1:片付けとふりかえり',
+ '定期テスト':'21:出題範囲の連絡\n14:問題作成\n10:校正に回す\n6:印刷\n1:テスト計画表の確認\n-3:採点・返却\n-7:成績入力',
+ '入学式':'30:学級名簿と座席表\n21:教室の掲示物\n14:配布物の準備\n7:式の動きの確認\n3:教室の清掃・名前シール\n1:前日準備',
+ '卒業式':'45:式の流れの確認\n30:呼名の練習\n21:教室の掲示・黒板メッセージ\n14:配布物\n7:リハーサル\n1:前日準備\n-1:片付け',
+ '三者懇談':'21:日程希望の調査\n14:日程表を配る\n7:資料（成績・所見メモ）の準備\n1:教室の準備\n-3:記録の整理',
+ '校外学習':'45:行き先・行程の決定\n30:交通機関の予約\n21:班決め・しおり\n7:持ち物の連絡\n1:最終確認\n-1:お礼状・ふりかえり'};
+function vPrep(){const nm=PREPT[U.prepT]?U.prepT:Object.keys(PREPT)[0],my=(S.todos.prept||{});const body=U.prepBody!=null&&U.prepFor===nm?U.prepBody:(my[nm]||PREPT[nm]);
+  return `<div class="card"><h3>行事の準備チェックリスト</h3><div class="chips" style="margin-bottom:8px">${Object.keys(PREPT).map(k=>`<button class="chip ${k===nm?'on':''}" data-a="prept" data-v="${esc(k)}">${esc(k)}</button>`).join('')}</div>
+  <form class="add" data-form="prep" style="margin:0"><input type="hidden" name="tn" value="${esc(nm)}"><div class="row"><span class="mute">行事の日</span><input type="date" name="date" min="${FY_START}" max="${FY_END}" required><input name="ev" class="grow" value="${esc(nm)}" placeholder="行事名"></div>
+  <textarea name="body" id="prepbody" rows="9" style="width:100%;font:inherit;font-size:15px;margin-top:6px">${esc(body)}</textarea>
+  <div class="row"><label style="font-size:13px"><input type="checkbox" name="save" checked> この内容をひな形として残す</label><button class="btn">ToDoを作る</button></div></form>
+  <div class="mute" style="font-size:12.5px;margin-top:6px">1行に1つ、「何日前:やること」で書きます。0は当日、マイナスは行事のあと（-1は翌日）。作ったToDoは「校務」の分類で、期限つきで入ります。休みの日にあたるときは、その前の授業日にします。</div></div>`}
+// ---- 印刷（月・年間） ----
+function monthCalHtml(ym){const [y,mo]=ym.split('-').map(Number),f=new Date(y,mo-1,1),off=(f.getDay()-WS()+7)%7,n=new Date(y,mo,0).getDate(),m=S['m-'+ym];
+  let h=PCSS+`<style>.mc td{height:92px}.mc .d{font-weight:700;font-size:15px}.mc .e{font-size:12px;line-height:1.35;border-left:3px solid #888;padding-left:3px;margin-top:2px}.mc .h{font-size:11px;color:#c62828}.mc .s{display:inline-block;font-size:10px;background:#555;color:#fff;padding:0 3px;margin:1px 2px 0 0;border-radius:2px}.mc .off{background:#f3f3f3}</style><div class="ph"><h1>${y}年 ${mo}月</h1><div style="font-size:14px">${esc((S.settings.school||'')+'　'+(S.settings.name||''))}</div></div><table class="pt mc"><tr>${[...Array(7)].map((_,k)=>{const w=(k+WS())%7;return `<th class="${w===0?'sun':w===6?'sat':''}">${WD[w]}</th>`}).join('')}</tr><tr>`;
+  for(let k=0;k<off;k++)h+='<td></td>';
+  for(let dd=1;dd<=n;dd++){const s=ym+'-'+pad(dd),w=P(s).getDay(),c=dayCls(s);if((off+dd-1)%7===0&&dd>1)h+='</tr><tr>';
+    h+=`<td class="${isSchoolDay(s)?'':'off'}"><div class="d ${c==='hol'?'sun':c}">${dd}</div>${HOL[s]?`<div class="h">${HOL[s]}</div>`:''}${stampsOf(s).map(x=>`<span class="s">${esc(x)}</span>`).join('')}${(m.ev[s]||[]).filter(e=>!isPriv(e)).map(e=>`<div class="e" style="border-color:${CATS[e.cat]||'#888'}">${e.time?esc(t0(e.time))+' ':''}${esc(evT(e))}</div>`).join('')}</td>`}
+  const rest=(7-((off+n)%7))%7;for(let k=0;k<rest;k++)h+='<td></td>';
+  h+=`</tr></table>${m.mgoal?`<div class="pl">今月の目標</div><div class="pb">${esc(m.mgoal)}</div>`:''}`;return h}
+function yearEvHtml(){let h=PCSS+`<style>.ye td{font-size:12.5px;line-height:1.4}.ye th{font-size:13px}</style><div class="ph"><h1>年間行事予定　${FY_START.slice(0,4)}年度</h1><div style="font-size:14px">${esc((S.settings.school||'')+'　'+(S.settings.name||''))}</div></div><table class="pt ye"><colgroup><col style="width:9%"><col><col style="width:9%"><col></colgroup>`;
+  const cols=MONTHS.map(ym=>{const m=S['m-'+ym],ds=Object.keys(m.ev).filter(s=>(m.ev[s]||[]).some(e=>!isPriv(e))).sort();return [ym,ds.map(s=>m.ev[s].filter(e=>!isPriv(e)).map(e=>`${+s.slice(8)}日(${WD[P(s).getDay()]}) ${esc(evT(e))}`).join('<br>')).join('<br>')]});
+  for(let i=0;i<6;i++){const a=cols[i],b=cols[i+6];h+=`<tr><th>${+a[0].slice(5)}月</th><td>${a[1]||'—'}</td><th>${+b[0].slice(5)}月</th><td>${b[1]||'—'}</td></tr>`}
+  return h+'</table>'}
+// ---- 懇談：まとめて割り振る・配布用 ----
+function kdAuto(sid){const k=KD(),ss=k.ss.find(x=>x.id===sid);if(!ss)return;const g=id=>(document.getElementById(id)||{}).value;const st0=g('kas')||'14:00',len=+g('kal')||15,per=+g('kan')||8,gap=+g('kag')||0;
+  const days=[];for(let x=ss.from||U.date;x<=(ss.to||ss.from||U.date);x=add(x,1))if(isSchoolDay(x))days.push(x);if(!days.length){toast('期間に授業日がありません');return}
+  const done=new Set(k.sl.filter(x=>x.sid===sid).map(x=>x.no)),rest=S.students.list.filter(s=>!done.has(s.no));if(!rest.length){toast('全員の日程が入っています');return}
+  const tm=(t,m)=>{const [a,b]=t.split(':').map(Number),v=a*60+b+m;return pad(Math.floor(v/60))+':'+pad(v%60)};let i=0;
+  for(const d of days){const have=k.sl.filter(x=>x.sid===sid&&x.date===d).length;for(let j=have;j<per&&i<rest.length;j++,i++)k.sl.push({id:uid8(),sid,date:d,time:tm(st0,j*(len+gap)),no:rest[i].no,area:'',ord:j})}
+  touch('students');toast(i+'人を割り振りました'+(i<rest.length?'（'+(rest.length-i)+'人は入りきりませんでした）':''))}
+function kdPrintHtml(sid){const k=KD(),ss=k.ss.find(x=>x.id===sid),sl=k.sl.filter(x=>x.sid===sid).sort((a,b)=>a.date!==b.date?(a.date<b.date?-1:1):((a.time||'')<(b.time||'')?-1:1));
+  let h=PCSS+`<div class="ph"><h1>${esc(ss.name)}　日程表</h1><div style="font-size:14px">${esc(S.settings.homeroom||'')}</div></div><table class="pt"><colgroup><col style="width:30%"><col style="width:20%"><col></colgroup><tr><th>日にち</th><th>時刻</th><th>出席番号</th></tr>`;
+  sl.forEach(x=>{h+=`<tr><td>${jd(x.date)}</td><td>${x.time?t0(x.time):'—'}</td><td>${esc(x.no)}番</td></tr>`});
+  return h+`</table><div style="margin-top:10px;font-size:13px">ご都合が悪い場合は、担任までご連絡ください。</div>`}
 function vCount(){
   const cl=classes(),T=termList(),NP=periods(),R={};
   cl.forEach(c=>R[c]={m:{},t:T.map(()=>[0,0]),all:[0,0]});
@@ -1415,9 +1479,9 @@ function vNotebook(){const it=S.notes.items.slice().sort((a,b)=>a.date<b.date?1:
   return `<div class="card"><h3>新しいページ</h3><form class="add" data-form="nb" style="margin:0"><div class="row"><input name="title" class="grow" placeholder="例：板書計画 Unit 4／部活の作戦ボード／職員会議メモ" required><button class="btn">作成</button></div></form></div>
   <div class="card"><ul class="list">${it.length?it.map(x=>`<li><div class="main" data-a="ink" data-id="n-${x.id}" data-t="${esc(x.title)}" style="cursor:pointer">✍ <b>${esc(x.title)}</b><div class="mute">${sd(x.date)}${(S.notes.idx||{})['n-'+x.id]?'　書き込みあり':''}</div></div><button class="x" data-a="nbdel" data-id="${x.id}">✕</button></li>`).join(''):'<li class="empty">まだページがありません</li>'}</ul></div>`}
 function vBiz(){
-  let h=seg('bsub',U.bsub,[['todo','ToDo'],['fusen','付箋'],['duty','校務分掌'],['dsch','校務別スケジュール'],['meet','会議・面談'],['swap','授業交換'],['work','勤務時間'],['tpl','文面ひな形'],['note','手書きノート'],['club','部活'],['self','わたしの成長'],['hand','引き継ぎ'],['memo','校務メモ']]);
+  let h=seg('bsub',U.bsub,[['todo','ToDo'],['prep','行事の準備'],['fusen','付箋'],['duty','校務分掌'],['dsch','校務別スケジュール'],['meet','会議・面談'],['swap','授業交換'],['work','勤務時間'],['tpl','文面ひな形'],['note','手書きノート'],['club','部活'],['self','わたしの成長'],['hand','引き継ぎ'],['memo','校務メモ']]);
   if(U.bsub==='self')return h+vSelf()+evalCard();
-  if(U.bsub==='hand')return h+vHand();if(U.bsub==='dsch')return h+vDsch();
+  if(U.bsub==='hand')return h+vHand();if(U.bsub==='dsch')return h+vDsch();if(U.bsub==='prep')return h+vPrep();
   if(U.bsub==='duty')return h+ncDutyCard()+vDuty();
   if(U.bsub==='fusen')return h+vFusen();
   if(U.bsub==='swap')return h+vSwap();
@@ -1687,7 +1751,7 @@ setInterval(()=>{if(UI().theme==='night'&&!LOCKED)applySettings()},600000);
 setInterval(()=>{const el=document.getElementById('nowbar');if(el&&!LOCKED){const t=document.createElement('div');t.innerHTML=nowBar();if(t.firstElementChild)el.replaceWith(t.firstElementChild)}},30000);
 
 // --- 今日の一覧（ダッシュボード） ---
-function vDash(){const d=U.date,m=md(d),ws=monOf(d);let L=`<div class="card"><h3>${jd(d)}</h3>${visOf(d).length?`<div style="margin-bottom:6px"><span class="mute" style="font-size:12px">来校 </span>${visOf(d).map(visChip).join(' ')}</div>`:''}${(m.ev[d]||[]).map(e=>`<div class="mrow"><b>${e.time?t0(e.time):'終日'}</b><span>${esc(evT(e))}</span></div>`).join('')||'<div class="mute">行事・予定はありません</div>'}</div>`;
+function vDash(){const d=U.date,m=md(d),ws=monOf(d),cpd=(S.club.plan||{})[d];let L=`<div class="card"><h3>${jd(d)}</h3>${isNc(d)||stampsOf(d).length?`<div style="margin-bottom:6px">${isNc(d)?'<span class="stp" style="--sc:#2b4a6b">🔑 日直</span>':''}${stampsOf(d).map(stampTag).join('')}</div>`:''}${cpd&&cpActive(cpd)?`<div class="mrow"><b>🏀</b><span>${esc(cpTitle(cpd))}${cpd.to&&cpd.wd?`　完全下校 ${t0(gekou(cpd.to))}`:''}</span></div>`:''}${visOf(d).length?`<div style="margin-bottom:6px"><span class="mute" style="font-size:12px">来校 </span>${visOf(d).map(visChip).join(' ')}</div>`:''}${(m.ev[d]||[]).map(e=>`<div class="mrow"><b>${e.time?t0(e.time):'終日'}</b><span>${esc(evT(e))}</span></div>`).join('')||'<div class="mute">行事・予定はありません</div>'}</div>`;
   if(isSchoolDay(d)){L+=`<div class="card"><h3>時間割（${dayN(d)}限まで）</h3>${[...Array(dayN(d))].map((_,k)=>{const p=k+1,c=effCls(d,p),pt=ptime(p),me=((m.plan[d]||{})[p])||'';return `<div class="mrow"><b>${p}限${pt.s?` <small class="mute">${t0(pt.s)}</small>`:''}</b><span>${c?`<span class="nc" style="background:${clsColor(c)}">${esc(c)}</span>`:'<span class="mute">空き</span>'}${altOn(d,p)?' '+visChip({n:'ALT',c:'#2f6fde'}):''} ${prepOn(d,p)?'✓':''} ${esc(me)}</span></div>`}).join('')}
     <div style="margin-top:6px">${(()=>{const A=adayOf(d);return A.L.map(x=>`<div class="mrow"><b>${x.t?t0(x.t):'そのあと'}</b><span>${esc(x.n)}</span></div>`).join('')})()}</div></div>`;
     const sh=(m.shr||{})[d],eh=(m.ehr||{})[d];if(sh||eh)L+=`<div class="card"><h3>HRで伝えること</h3>${sh?`<div class="mute">朝</div><div style="white-space:pre-wrap">${esc(sh)}</div>`:''}${eh?`<div class="mute" style="margin-top:4px">帰り</div><div style="white-space:pre-wrap">${esc(eh)}</div>`:''}</div>`}
@@ -1698,7 +1762,7 @@ function vDash(){const d=U.date,m=md(d),ws=monOf(d);let L=`<div class="card"><h3
   let R=`<div class="card"><h3>今週の時間割</h3><div style="overflow-x:auto"><table class="dwk"><tr><th></th>${[0,1,2,3,4].map(k=>{const x=add(ws,k);return `<th class="${x===d?'td':''}">${WD[P(x).getDay()]}<br><small>${+x.slice(8)}</small></th>`}).join('')}</tr>${[...Array(periods())].map((_,k)=>`<tr><th>${k+1}</th>${[0,1,2,3,4].map(j=>{const x=add(ws,j),c=md(x)?effCls(x,k+1):null;return `<td class="${x===d?'td':''}" ${c?`style="background:${clsColor(c)}22;color:${clsColor(c)}"`:''}>${c?esc(c.replace(/英語$/,'')):''}</td>`}).join('')}</tr>`).join('')}</table></div></div>`;
   const cw=[0,1,2,3,4,5,6].map(k=>add(ws,k)).filter(x=>cpActive((S.club.plan||{})[x]));
   R+=`<div class="card"><h3>今週の部活</h3>${cw.map(x=>`<div class="mrow"><b>${sd(x)}</b><span>${esc(cpTitle(S.club.plan[x]))}</span></div>`).join('')||'<div class="mute">予定はありません</div>'}</div>`;
-  return `<div class="dash"><div>${L}</div><div>${C}</div><div>${R}</div></div>`}
+  return `<div class="row" style="margin-bottom:8px"><label style="font-size:13.5px"><input type="checkbox" data-a="dashstart" ${UI().dashStart?'checked':''}> 手帳を開いたら、この「一覧」から始める</label></div><div class="dash dashbig"><div>${L}</div><div>${C}</div><div>${R}</div></div>`}
 
 // --- 引き継ぎメモ ---
 const HO=()=>S.self.hand||(S.self.hand={from:'2027-04-01',to:'2027-08-31',cls:'',les:'',club:'',other:'',sec:{tt:1,les:1,ev:1,evp:1,club:1,duty:1}});
@@ -1883,7 +1947,7 @@ function vKondan(){const k=KD(),st=S.students.list;if(!k.ss.length)return `<div 
   if(U.kdnew)h+=`<div class="card">${kdNewForm()}</div>`;
   const dn=st.filter(s=>(nt[s.no]||{}).done).length;
   h+=`<div class="card"><h3>${esc(ss.name)}<span class="mute" style="margin-left:8px;font-weight:400">${ss.from?sd(ss.from):''}${ss.to&&ss.to!==ss.from?'〜'+sd(ss.to):''}</span><span class="mute" style="margin-left:auto;font-weight:400">済 ${dn}/${st.length}</span></h3>
-  <form class="add" data-form="kdslot"><input type="hidden" name="sid" value="${sid}"><div class="row"><input type="date" name="date" value="${ss.from||U.date}" min="${FY_START}" max="${FY_END}">${isVisit(ss)?`<input name="area" list="kdareas" placeholder="地区（例：妙寺）" style="width:130px"><datalist id="kdareas">${[...new Set(sl.map(x=>x.area).filter(Boolean))].map(a=>`<option value="${esc(a)}">`).join('')}</datalist>`:`<input type="time" name="time" value="15:00" step="300">`}<select name="no">${st.filter(s=>!sl.some(x=>x.no===s.no)).map(s=>`<option value="${esc(s.no)}">${esc(lab(s))}</option>`).join('')}</select><button class="btn">日程に入れる</button></div></form>
+  <form class="add" data-form="kdslot"><input type="hidden" name="sid" value="${sid}"><div class="row"><input type="date" name="date" value="${ss.from||U.date}" min="${FY_START}" max="${FY_END}">${isVisit(ss)?`<input name="area" list="kdareas" placeholder="地区（例：妙寺）" style="width:130px"><datalist id="kdareas">${[...new Set(sl.map(x=>x.area).filter(Boolean))].map(a=>`<option value="${esc(a)}">`).join('')}</datalist>`:`<input type="time" name="time" value="15:00" step="300">`}<select name="no">${st.filter(s=>!sl.some(x=>x.no===s.no)).map(s=>`<option value="${esc(s.no)}">${esc(lab(s))}</option>`).join('')}</select><button class="btn">日程に入れる</button></div></form>${!isVisit(ss)?`<div class="kdv"><div class="row" style="gap:6px;flex-wrap:wrap"><b style="font-size:13px">まとめて割り振る</b><span class="mute">開始</span><input type="time" id="kas" value="14:00" step="300"><span class="mute">1人</span><input type="number" id="kal" value="15" style="width:58px">分<span class="mute">あいだ</span><input type="number" id="kag" value="0" style="width:52px">分<span class="mute">1日</span><input type="number" id="kan" value="8" style="width:52px">人<button class="btn sm" data-a="kaauto" data-v="${sid}">番号順に入れる</button>${sl.length?`<button class="btn ghost sm" data-a="kaprint" data-v="${sid}">📄 配布用の日程表</button>`:''}</div><div class="mute" style="font-size:11px;margin-top:4px">期間の授業日に、まだ日程のない生徒を出席番号順に入れます。あとから1人ずつ消したり入れ直したりできます。配布用の日程表は番号と時刻だけで、名前は入りません。</div></div>`:''}
   ${isVisit(ss)?`<div class="kdv"><div class="row" style="gap:6px"><b style="font-size:13px">時刻を順番に入れる</b><span class="mute">日</span><select id="kvd">${[...new Set(sl.map(x=>x.date))].sort().map(d=>`<option value="${d}">${sd(d)}</option>`).join('')}</select><span class="mute">開始</span><input type="time" id="kvs" value="${ss.vs||'13:30'}" step="300"><span class="mute">1軒</span><input type="number" id="kvl" value="${ss.vl||15}" style="width:58px">分<span class="mute">移動</span><input type="number" id="kvm" value="${ss.vm||5}" style="width:52px">分<button class="btn sm" data-a="kvauto" data-v="${sid}">入れる</button></div><div class="mute" style="font-size:11px;margin-top:4px">↑↓で順番を変えてから「入れる」を押すと、順に時刻が入ります。「地区順」で同じ地区をまとめられます。住所は書かず、地区名だけにしてください。</div></div>`:''}
   ${sl.length?(()=>{const by={};sl.slice().sort((a,b)=>a.date!==b.date?(a.date<b.date?-1:1):isVisit(ss)?((a.ord??0)-(b.ord??0)||((a.time||'')<(b.time||'')?-1:1)):((a.time||'')<(b.time||'')?-1:1)).forEach(x=>(by[x.date]=by[x.date]||[]).push(x));return Object.keys(by).map(d=>`<div style="margin-top:8px"><b>${sd(d)}</b><ul class="list">${by[d].map((x,ix)=>`<li class="${(nt[x.no]||{}).done?'done':''}"><span style="width:52px;flex:none">${x.time?t0(x.time):'<span class="mute">—</span>'}</span><div class="main" data-a="kdopen" data-no="${esc(x.no)}" style="cursor:pointer"><b>${esc(x.no)}番</b>${spB(x.no)}${x.area?` <span class="tag" style="background:#3d8b6e">${esc(x.area)}</span>`:''} ${(nt[x.no]||{}).text?'<span class="mute">記録あり</span>':''}</div>${isVisit(ss)?`<button class="btn ghost sm" data-a="kvmv" data-id="${x.id}" data-v="-1" ${ix?'':'disabled'}>↑</button><button class="btn ghost sm" data-a="kvmv" data-id="${x.id}" data-v="1" ${ix<by[d].length-1?'':'disabled'}>↓</button>`:''}<button class="btn ghost sm" data-a="kdopen" data-no="${esc(x.no)}">ページ</button><button class="x" data-a="kdsdel" data-id="${x.id}">✕</button></li>`).join('')}</ul></div>`).join('')})():'<div class="mute" style="margin-top:6px">日程はまだありません</div>'}
   <div class="row" style="margin-top:8px"><button class="btn ghost sm" data-a="kdcal" data-v="${sid}">📅 日程を予定（1日・月ページ）に入れる</button><button class="btn ghost sm" data-a="kdlist" data-v="${sid}">📋 日程表をコピー</button>${isVisit(ss)?`<button class="btn ghost sm" data-a="kvarea" data-v="${sid}">地区順に並べる</button>`:''}</div></div>`;
@@ -2441,7 +2505,7 @@ function vCkr(){const L=S.lessons.ck||(S.lessons.ck=[]),cl=classes(),k=L.find(x=
   if(!L.length)return h+'<div class="card"><div class="empty">まだありません</div></div>';
   h+=`<div class="chips" style="margin-bottom:8px">${L.map(x=>`<button class="chip ${k&&x.id===k.id?'on':''}" data-a="ckopen" data-id="${x.id}">${esc(x.title)}${x.cls?`<small style="margin-left:4px;opacity:.7">${esc(x.cls)}</small>`:''}</button>`).join('')}</div>`;
   const cnt=c=>{const o={'◎':0,'○':0,'△':0,'✕':0};for(let i=1;i<=k.n;i++){const m=(k.v[i]||{})[c.id];if(m)o[m]++}return o};
-  h+=`<div class="card"><h3>${esc(k.title)}${k.cls?` <span class="mute" style="font-weight:400">${esc(k.cls)}</span>`:''}<span style="margin-left:auto"></span><button class="btn ghost sm" data-a="ckcopy" data-id="${k.id}">⧉ 表計算用にコピー</button><button class="x" data-a="ckdel" data-id="${k.id}" title="この名簿を消す">✕</button></h3>
+  h+=`<div class="card"><h3>${esc(k.title)}${k.cls?` <span class="mute" style="font-weight:400">${esc(k.cls)}</span>`:''}<span style="margin-left:auto"></span><select data-f="ckkan" data-id="${k.id}" style="width:auto;font-size:13px;margin-right:6px"><option value="">観点なし</option>${KANX.map(([kk,l])=>`<option value="${kk}" ${k.kan===kk?'selected':''}>${l}</option>`).join('')}</select><button class="btn ghost sm" data-a="ckcopy" data-id="${k.id}">⧉ 表計算用にコピー</button><button class="x" data-a="ckdel" data-id="${k.id}" title="この名簿を消す">✕</button></h3>
   <div style="overflow-x:auto"><table class="ckt"><tr><th class="no">番号</th>${k.cols.map(c=>`<th><input data-f="ckt" data-id="${k.id}" data-c="${c.id}" value="${esc(c.t)}"><button class="x" data-a="ckcdel" data-id="${k.id}" data-c="${c.id}" title="列を消す">✕</button></th>`).join('')}</tr>`;
   for(let i=1;i<=k.n;i++){const r=k.v[i]||{};h+=`<tr><th class="no">${i}</th>${k.cols.map(c=>`<td><button class="ckc m${['◎','○','△','✕'].indexOf(r[c.id]||'')}" data-a="ckcell" data-id="${k.id}" data-no="${i}" data-c="${c.id}">${r[c.id]||''}</button></td>`).join('')}</tr>`}
   h+=`<tr class="sum"><th class="no">集計</th>${k.cols.map(c=>{const o=cnt(c);return `<td>${Object.entries(o).filter(([,n])=>n).map(([m,n])=>`${m}${n}`).join(' ')||'—'}</td>`}).join('')}</tr></table></div>
@@ -2804,6 +2868,14 @@ document.addEventListener('click',e=>{
     case 'dtpnav':{const M={cal:[U.lastCal||'day'],lplan:['lesson','lsub','plan'],meet:['biz','bsub','meet'],biz:['biz','bsub',['meet','note'].includes(U.bsub)?'todo':(U.bsub||'todo')],note:['biz','bsub','note'],roster:['lesson','lsub','ckr'],seat:['lesson','lsub','lseat'],rec:['class','csub','shoken'],class:['class','csub',['shoken'].includes(U.csub)?'att':(U.csub||'att')],appx:['appx']}[v];if(!M)return;U.tab=M[0];if(M[1])U[M[1]]=M[2];if(v==='lplan')U.unit=null;try{history.replaceState(null,'','#'+U.tab)}catch(e){}window.scrollTo(0,0);break}
     case 'stpbox':U.stp=!U.stp;break;
     case 'stptog':{const d=el.dataset.d,m=md(d);if(!m)return;m.stamp=m.stamp||{};const a=m.stamp[d]||[],i=a.indexOf(v);if(i>=0)a.splice(i,1);else a.push(v);if(a.length)m.stamp[d]=a;else delete m.stamp[d];touch(mk(d));break}
+    case 'abcls':U.abcls=v;break;
+    case 'abccopy':abcCopy(v);return;
+    case 'prept':U.prepT=v;U.prepBody=null;break;
+    case 'mprint':exportHtml('pdf',monthCalHtml(v),'月間予定_'+v,1200);return;
+    case 'yprint':exportHtml('pdf',yearEvHtml(),'年間行事_'+FY_START.slice(0,4),1200);return;
+    case 'kaauto':kdAuto(v);break;
+    case 'kaprint':exportHtml('pdf',kdPrintHtml(v),'懇談日程_'+v,900);return;
+    case 'dashstart':S.settings.ui.dashStart=S.settings.ui.dashStart?0:1;touch('settings');break;
     case 'stuno':U.stuNo=v;break;
     case 'hxcopy':U.hxf=document.getElementById('hxf').value;U.hxt=document.getElementById('hxt').value;wkExport('tsv');return;
     case 'hxcsv':U.hxf=document.getElementById('hxf').value;U.hxt=document.getElementById('hxt').value;wkExport('csv');return;
@@ -3048,6 +3120,8 @@ document.addEventListener('input',e=>{
   else if(f==='tpl'){const x=S.tpls.items.find(z=>z.id===el.dataset.id);if(x){x.body=v;touch('tpls')}}
   else if(f==='lsno'){const o=lsOf(el.dataset.c),k=el.dataset.k,n=+v;if(n>0)o.map[k]=n;else delete o.map[k];touch('lessons')}
   else if(f==='lsrc'){const o=lsOf(el.dataset.c);o[el.dataset.k]=Math.max(2,Math.min(9,+v||6));touch('lessons')}
+  else if(f==='ckkan'){const k=(S.lessons.ck||[]).find(x=>x.id===el.dataset.id);if(k){if(v)k.kan=v;else delete k.kan;touch('lessons')}}
+  else if(f==='abcth'){const t=S.settings.abcTh=Object.assign({A:80,B:50},S.settings.abcTh||{});t[el.dataset.k]=+v||0;touch('settings')}
   else if(f==='ckt'){const k=(S.lessons.ck||[]).find(x=>x.id===el.dataset.id);if(k){const c=k.cols.find(z=>z.id===el.dataset.c);if(c&&v){c.t=v;touch('lessons')}}}
   else if(f==='uplan'){const a=lplan()[el.dataset.g],u=a&&a[+el.dataset.i];if(u){const n=el.dataset.n,k=el.dataset.k;if(n){u.ls=u.ls||{};const o=u.ls[n]||(u.ls[n]={});if(v)o[k]=v;else delete o[k];if(!Object.keys(o).length)delete u.ls[n]}else{if(v)u[k]=v;else delete u[k]}touch('lessons')}}
   else if(f==='unit'){const a=lplan()[el.dataset.g],u=a&&a[+el.dataset.i];if(u){u[el.dataset.k]=el.dataset.k==='hours'?(+v||0):v;touch('lessons')}}
@@ -3079,6 +3153,7 @@ document.addEventListener('submit',e=>{
       (m.ev[x]=m.ev[x]||[]).push(e);m.ev[x].sort((a,b)=>(a.time||'99')<(b.time||'99')?-1:1);if(g.off){m.off=m.off||{};m.off[x]=1}touch(mk(x));k++;x=add(x,1)}
     if(n>1)toast(g.title+' を'+k+'日分入れました')}
   else if(t==='yev'){if(!g.title||!g.date)return;const d=clamp(g.date),m=md(d);(m.ev[d]=m.ev[d]||[]).push({time:'',title:g.title,cat:g.cat});touch(mk(d));toast(sd(d)+'に追加しました')}
+  else if(t==='prep'){if(!g.date||!g.body)return;const ev=g.ev||g.tn;let n=0;g.body.split('\n').forEach(l=>{const m0=l.match(/^\s*(-?\d+)\s*[:：]\s*(.+)$/);if(!m0)return;let d=add(g.date,-(+m0[1]));for(let z=0;z<14&&+m0[1]>0&&!isSchoolDay(d)&&d>FY_START;z++)d=add(d,-1);if(d<FY_START||d>FY_END)return;S.todos.items.push({id:uid8(),text:ev+'：'+m0[2].trim(),due:d,cat:'校務'});n++});if(g.save){S.todos.prept=S.todos.prept||{};S.todos.prept[g.tn]=g.body}touch('todos');U.prepBody=null;toast(n+'件のToDoを作りました');U.bsub='todo'}
   else if(t==='ckr'){if(!g.title)return;const L=S.lessons.ck||(S.lessons.ck=[]),id=uid8();L.push({id,title:g.title,cls:g.cls||'',n:Math.max(1,Math.min(45,+g.n||30)),cols:(g.cols||'').split(/[、,，\s]+/).filter(Boolean).slice(0,30).map(x=>({id:uid8(),t:x})),v:{}});U.ckOpen=id;touch('lessons')}
   else if(t==='ckcol'){const k=(S.lessons.ck||[]).find(x=>x.id===g.id);if(!k||!g.t)return;g.t.split(/[、,，]+/).filter(Boolean).forEach(x=>k.cols.push({id:uid8(),t:x.trim()}));touch('lessons')}
   else if(t==='cls'){const n=g.name.replace(/[,、，]/g,' ').trim();if(!n)return;const a=classes();if(a.includes(n)){toast('「'+n+'」は登録済みです');return}a.push(n);setClasses(a)}
