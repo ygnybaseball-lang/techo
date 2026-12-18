@@ -802,6 +802,7 @@ table.abct td b{font-size:18px;margin-right:5px}table.abct td small{color:var(--
 .pbar{height:4px;background:var(--line);border-radius:2px;overflow:hidden;margin-top:3px;min-width:44px}.pbar i{display:block;height:100%}
 .shmat{margin:4px 0 6px 18px;font-size:13px}.mtd{margin-top:4px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}.dec{color:var(--acc)}
 .wrp{display:inline-block;margin-right:8px;font-size:13px}.wkn td{vertical-align:top}.wknoff td{background:rgba(0,0,0,.03)}
+#cpyfab{position:fixed;z-index:9999;display:none;padding:4px 10px;font-size:13px;border-radius:14px;border:1px solid var(--acc);background:var(--card,#fff);color:var(--acc);box-shadow:0 2px 6px rgba(0,0,0,.18);cursor:pointer}
 /* ===== iPad Air（縦820px・横1180px）で見やすく ===== */
 @media (min-width:800px) and (max-width:1199px){
   body{font-size:16.5px}
@@ -1079,7 +1080,7 @@ function vDay(){
   const wk=Math.floor((nth-1+((P(FY_START).getDay()-WS()+7)%7))/7)+1;
   let h=`<div class="pghead"><div class="big">${dd0.getDate()}</div><div><div class="ym">${dd0.getFullYear()}年 ${dd0.getMonth()+1}月</div><div class="wd" style="color:${dayCls(d)==='sat'?'var(--sat)':dayCls(d)?'var(--sun)':'inherit'}">${WD[w]}曜日${HOL[d]?`<span style="font-size:13px;margin-left:6px">${HOL[d]}</span>`:''}</div></div>
   <div class="info">${UI().skin==='road'?'🚗 旅程 '+nth+'日目・第'+wk+'区間':'年度 '+nth+'日目・第'+wk+'週'}${ABW().on?(isBWeek(d)?'（B週）':'（A週）'):''}<br>${isSchoolDay(d)?'授業日':breakOf(d)?esc(breakOf(d).name):'休日'}　残り授業日 ${left}日</div></div>
-  <div class="row" style="margin:-4px 0 10px"><button class="arrow" data-a="dmove" data-v="-1">‹</button><button class="arrow" data-a="dmove" data-v="1">›</button><input type="date" data-f="date" value="${d}" min="${FY_START}" max="${FY_END}"><button class="btn ghost sm" data-a="dtoday">今日</button><button class="btn ghost sm ${isNc(d)?'has':''}" data-a="nctog" data-d="${d}" title="この日を自分の日直にする／やめる" style="${isNc(d)?'background:var(--acc);color:#fff;border-color:var(--acc)':''}">🔑 日直</button><button class="btn ghost sm ${U.stp?'has':''}" data-a="stpbox" title="スタンプ">🏷 スタンプ</button>${stampsOf(d).map(stampTag).join('')}<span style="margin-left:auto">${seg('dash',U.dash?'1':'',[['','ページ'],['1','一覧']])}</span></div>${hoCard()}${stampBox(d)}${alertBar()}${ncCard(d)}`;
+  <div class="row" style="margin:-4px 0 10px"><button class="arrow" data-a="dmove" data-v="-1">‹</button><button class="arrow" data-a="dmove" data-v="1">›</button><input type="date" data-f="date" value="${d}" min="${FY_START}" max="${FY_END}"><button class="btn ghost sm" data-a="dtoday">今日</button><button class="btn ghost sm ${isNc(d)?'has':''}" data-a="nctog" data-d="${d}" title="この日を自分の日直にする／やめる" style="${isNc(d)?'background:var(--acc);color:#fff;border-color:var(--acc)':''}">🔑 日直</button><button class="btn ghost sm ${U.stp?'has':''}" data-a="stpbox" title="スタンプ">🏷 スタンプ</button><button class="btn ghost sm" data-a="daycopy" data-d="${d}" title="この日に書いた内容をまとめてコピー">📋 この日をコピー</button>${stampsOf(d).map(stampTag).join('')}<span style="margin-left:auto">${seg('dash',U.dash?'1':'',[['','ページ'],['1','一覧']])}</span></div>${hoCard()}${stampBox(d)}${alertBar()}${ncCard(d)}`;
   if(U.dash)return h+vDash();
   h+=`<div class="cols"><div>`;
   h+=`<div class="card"><h3>行事・予定${evs.some(isPriv)?`<button class="btn ghost sm" style="margin-left:8px" data-a="hidepriv2" title="プライベートを隠す／見せる">${UI().hidePriv?'🔒':'👁'}</button>`:''}${evs.length?`<button class="btn ghost sm" style="margin-left:auto" data-a="dcp" data-d="${d}">⧉ まとめてコピー</button>`:''}</h3><ul class="list">${evs.length?evs.map((e,i)=>`<li>${tag(e.cat)}<div class="main">${e.time?`<b>${esc(e.time)}</b> `:'<span class="mute" style="font-size:11px">終日 </span>'}${e.big?'<b style="color:#d99a00">★</b>':''}${e.big?'<b>'+esc(evT(e))+'</b>':esc(evT(e))}${e.gid?`<div class="mute" style="font-size:11px">${esc(e.gl||'まとめて登録')}</div>`:''}</div>${e.gid?`<button class="btn ghost sm" data-a="evdelg" data-g="${e.gid}" title="まとめて登録した分を全部削除">全部削除</button>`:''}<button class="x" data-a="evcp" data-d="${d}" data-i="${i}" title="コピー・移動" style="font-size:15px">⧉</button><button class="x" data-a="evdel" data-d="${d}" data-i="${i}">✕</button></li>`).join(''):'<li class="empty">予定はありません</li>'}</ul>
@@ -1157,6 +1158,7 @@ function vWeek(){
   </div></div>
   <div class="row" style="margin-top:4px"><button class="btn sm" data-a="ink" data-id="w-${ws}" data-t="${sd(ws)}〜 の週の手書き">✍ この週に手書き${(S.notes.idx||{})['w-'+ws]?'（書き込みあり）':''}</button>
   <button class="btn sm" data-a="wkrev" data-w="${ws}">🔁 週の振り返り</button>
+  <button class="btn ghost sm" data-a="wkcopy" data-w="${ws}">📋 この週をコピー</button>
   <button class="btn ghost sm" data-a="wcopy" data-v="${ws}">⧉ 先週の授業メモをコピー</button>
   <button class="btn ghost sm" data-a="wexp" data-v="png" data-w="${ws}">🖼 画像で保存</button><button class="btn ghost sm" data-a="wexp" data-v="pdf" data-w="${ws}">📄 PDFで保存</button><button class="btn ghost sm" data-a="wplanpdf" data-w="${ws}">📝 週案（提出用）PDF</button></div>
   <div class="mute">日付をタップするとその日のページへ。各コマに授業内容を書き込めます（1日ページと共通）。</div>`;
@@ -1405,6 +1407,23 @@ function wknText(ws){const W=wknOf(ws),ds=wknDays(ws),L=['週の予定（'+sd(ws
 function parseDue(s){const m=s.match(/(?:〜|~|期限[:：]?\s*)?(\d{1,2})\s*[\/月]\s*(\d{1,2})日?\s*(?:まで|〆|しめきり)?/);if(!m)return [s,''];const mo=+m[1],d=+m[2];if(mo<1||mo>12||d<1||d>31)return [s,''];
   const y=+FY_START.slice(0,4)+(mo<4?1:0),iso=y+'-'+pad(mo)+'-'+pad(d);const t=(s.slice(0,m.index)+s.slice(m.index+m[0].length)).replace(/^[\s:：、,]+|[\s:：、,]+$/g,'').trim();return [t||s,iso]}
 const decOf=b=>(b||'').split(/\n/).map(x=>x.trim()).filter(x=>/^(◆|【決定】|決定[:：])/.test(x)).map(x=>x.replace(/^(◆|【決定】|決定[:：])\s*/,''));
+// ---- 書いた内容をコピー ----
+function dayText(d){const m=md(d);if(!m)return '';const L=[sd(d)+(HOL[d]?' '+HOL[d]:'')],ev=m.ev[d]||[];
+  if(ev.length){L.push('【行事・予定】');ev.forEach(e=>L.push('・'+(e.time?t0(e.time)+' ':'')+evT(e)))}
+  if(isSchoolDay(d)){const ps=[];for(let p=1;p<=periods();p++){const c=effCls(d,p),t=(m.plan[d]||{})[p];if(c||t)ps.push(p+'限 '+(c||'')+(t?'：'+String(t).replace(/\n/g,' '):''))}if(ps.length){L.push('【時間割・授業メモ】',...ps)}}
+  const td=S.todos.items.filter(t=>t.due===d);if(td.length){L.push('【やること】');td.forEach(t=>L.push((t.done?'☑ ':'☐ ')+t.text))}
+  if(m.memo[d])L.push('【日誌メモ】',m.memo[d]);return L.join('\n')}
+function weekText(ws){const m=md(ws)||md(clamp(ws)),L=['■ '+sd(ws)+'〜'+sd(add(ws,6))+' の週'];if(m&&m.wgoal[ws])L.push('今週の目標：'+m.wgoal[ws]);if(m&&(m.wrev||{})[ws])L.push('ふりかえり：'+m.wrev[ws]);
+  for(let k=0;k<7;k++){const d=add(ws,k),t=dayText(d);if(t&&t.includes('\n'))L.push('',t)}return L.join('\n')}
+function cpyFab(){let b=document.getElementById('cpyfab');if(!b){b=document.createElement('button');b.id='cpyfab';b.type='button';b.textContent='📋 コピー';document.body.appendChild(b);
+    b.addEventListener('pointerdown',e=>{e.preventDefault();const el=b._el;if(el&&el.value)copyText(el.value,'コピーしました')});b.addEventListener('click',e=>e.preventDefault())}return b}
+function cpyPos(){const b=document.getElementById('cpyfab');if(!b||!b._el)return;const el=b._el;if(!el.isConnected||!el.value||document.activeElement!==el){b.style.display='none';return}
+  const r=el.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight){b.style.display='none';return}b.style.display='block';b.style.top=Math.max(4,r.top-30)+'px';b.style.left=Math.max(4,Math.min(innerWidth-b.offsetWidth-4,r.right-b.offsetWidth))+'px'}
+const cpyOk=el=>el&&(el.tagName==='TEXTAREA'||(el.tagName==='INPUT'&&['text','search',''].includes(el.type||'')))&&el.id!=='lkpin'&&!el.closest('#lock');
+document.addEventListener('focusin',e=>{if(!cpyOk(e.target))return;const b=cpyFab();b._el=e.target;cpyPos()});
+document.addEventListener('focusout',()=>setTimeout(cpyPos,150));
+document.addEventListener('input',e=>{if(cpyOk(e.target))cpyPos()},true);
+window.addEventListener('scroll',cpyPos,true);window.addEventListener('resize',cpyPos);
 function vCount(){
   const cl=classes(),T=termList(),NP=periods(),R={};
   cl.forEach(c=>R[c]={m:{},t:T.map(()=>[0,0]),all:[0,0]});
@@ -2936,6 +2955,8 @@ document.addEventListener('click',e=>{
     case 'wknpdf':exportHtml('pdf',wknHtml(el.dataset.w),'週の予定_'+el.dataset.w,900);return;
     case 'wkncopy':navigator.clipboard.writeText(wknText(el.dataset.w)).then(()=>toast('コピーしました'),()=>toast('コピーできませんでした'));return;
     case 'decall':U.decAll=!U.decAll;break;
+    case 'daycopy':copyText(dayText(el.dataset.d),'この日の内容をコピーしました');return;
+    case 'wkcopy':copyText(weekText(el.dataset.w),'この週の内容をコピーしました');return;
     case 'mprint':exportHtml('pdf',monthCalHtml(v),'月間予定_'+v,1200);return;
     case 'yprint':exportHtml('pdf',yearEvHtml(),'年間行事_'+FY_START.slice(0,4),1200);return;
     case 'kaauto':kdAuto(v);break;
