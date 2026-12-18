@@ -785,6 +785,14 @@ button.stp.on{background:var(--sc);color:#fff}
 /* 欠席の見守り */
 .absw.warn{border-left:4px solid var(--sun)!important}
 .absl{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline;margin:4px 0}.absl b{font-size:13px;color:var(--sun);margin-right:4px}.absl span{font-size:15px}.absl i{font-style:normal;color:var(--sun);font-weight:700}
+
+/* 週案の型 */
+@media (min-width:700px){.spread.wl-half{grid-template-columns:1fr 1fr!important}.spread.wl-full{display:block!important}.spread.wl-full>.page{border-radius:6px!important;margin-bottom:12px}}
+/* 生徒ごと */
+.stunos{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:10px}.stunos button{min-width:44px;height:40px;border:1px solid var(--line);background:var(--card);border-radius:6px;font:inherit;font-weight:700;cursor:pointer;color:var(--ink)}.stunos button.on{background:var(--acc);color:var(--onacc);border-color:var(--acc)}
+.stuck{display:flex;flex-wrap:wrap;gap:6px}.stuck span{border:1px solid var(--line);border-radius:6px;padding:4px 8px;font-size:14px}.stuck b{margin-right:5px;font-size:12px}.stuck i{font-style:normal;color:var(--mute);font-size:12px;margin-left:5px}
+.stuck .sk-ok b{color:var(--ok)}.stuck .sk-warn b{color:var(--warn)}.stuck .sk-ng{border-color:var(--sun)}.stuck .sk-ng b{color:var(--sun)}.stuck .sk-none b{color:var(--mute)}
+.hocard{border-left:4px solid var(--acc)!important}
 /* ===== iPad Air（縦820px・横1180px）で見やすく ===== */
 @media (min-width:800px) and (max-width:1199px){
   body{font-size:16.5px}
@@ -1062,7 +1070,7 @@ function vDay(){
   const wk=Math.floor((nth-1+((P(FY_START).getDay()-WS()+7)%7))/7)+1;
   let h=`<div class="pghead"><div class="big">${dd0.getDate()}</div><div><div class="ym">${dd0.getFullYear()}年 ${dd0.getMonth()+1}月</div><div class="wd" style="color:${dayCls(d)==='sat'?'var(--sat)':dayCls(d)?'var(--sun)':'inherit'}">${WD[w]}曜日${HOL[d]?`<span style="font-size:13px;margin-left:6px">${HOL[d]}</span>`:''}</div></div>
   <div class="info">${UI().skin==='road'?'🚗 旅程 '+nth+'日目・第'+wk+'区間':'年度 '+nth+'日目・第'+wk+'週'}${ABW().on?(isBWeek(d)?'（B週）':'（A週）'):''}<br>${isSchoolDay(d)?'授業日':breakOf(d)?esc(breakOf(d).name):'休日'}　残り授業日 ${left}日</div></div>
-  <div class="row" style="margin:-4px 0 10px"><button class="arrow" data-a="dmove" data-v="-1">‹</button><button class="arrow" data-a="dmove" data-v="1">›</button><input type="date" data-f="date" value="${d}" min="${FY_START}" max="${FY_END}"><button class="btn ghost sm" data-a="dtoday">今日</button><button class="btn ghost sm ${isNc(d)?'has':''}" data-a="nctog" data-d="${d}" title="この日を自分の日直にする／やめる" style="${isNc(d)?'background:var(--acc);color:#fff;border-color:var(--acc)':''}">🔑 日直</button><button class="btn ghost sm ${U.stp?'has':''}" data-a="stpbox" title="スタンプ">🏷 スタンプ</button>${stampsOf(d).map(stampTag).join('')}<span style="margin-left:auto">${seg('dash',U.dash?'1':'',[['','ページ'],['1','一覧']])}</span></div>${stampBox(d)}${alertBar()}${ncCard(d)}`;
+  <div class="row" style="margin:-4px 0 10px"><button class="arrow" data-a="dmove" data-v="-1">‹</button><button class="arrow" data-a="dmove" data-v="1">›</button><input type="date" data-f="date" value="${d}" min="${FY_START}" max="${FY_END}"><button class="btn ghost sm" data-a="dtoday">今日</button><button class="btn ghost sm ${isNc(d)?'has':''}" data-a="nctog" data-d="${d}" title="この日を自分の日直にする／やめる" style="${isNc(d)?'background:var(--acc);color:#fff;border-color:var(--acc)':''}">🔑 日直</button><button class="btn ghost sm ${U.stp?'has':''}" data-a="stpbox" title="スタンプ">🏷 スタンプ</button>${stampsOf(d).map(stampTag).join('')}<span style="margin-left:auto">${seg('dash',U.dash?'1':'',[['','ページ'],['1','一覧']])}</span></div>${hoCard()}${stampBox(d)}${alertBar()}${ncCard(d)}`;
   if(U.dash)return h+vDash();
   h+=`<div class="cols"><div>`;
   h+=`<div class="card"><h3>行事・予定${evs.some(isPriv)?`<button class="btn ghost sm" style="margin-left:8px" data-a="hidepriv2" title="プライベートを隠す／見せる">${UI().hidePriv?'🔒':'👁'}</button>`:''}${evs.length?`<button class="btn ghost sm" style="margin-left:auto" data-a="dcp" data-d="${d}">⧉ まとめてコピー</button>`:''}</h3><ul class="list">${evs.length?evs.map((e,i)=>`<li>${tag(e.cat)}<div class="main">${e.time?`<b>${esc(e.time)}</b> `:'<span class="mute" style="font-size:11px">終日 </span>'}${e.big?'<b style="color:#d99a00">★</b>':''}${e.big?'<b>'+esc(evT(e))+'</b>':esc(evT(e))}${e.gid?`<div class="mute" style="font-size:11px">${esc(e.gl||'まとめて登録')}</div>`:''}</div>${e.gid?`<button class="btn ghost sm" data-a="evdelg" data-g="${e.gid}" title="まとめて登録した分を全部削除">全部削除</button>`:''}<button class="x" data-a="evcp" data-d="${d}" data-i="${i}" title="コピー・移動" style="font-size:15px">⧉</button><button class="x" data-a="evdel" data-d="${d}" data-i="${i}">✕</button></li>`).join(''):'<li class="empty">予定はありません</li>'}</ul>
@@ -1129,7 +1137,7 @@ function vWeek(){
   const ws=add(U.date,-((P(U.date).getDay()-WS()+7)%7)),days=[...Array(7)].map((_,k)=>add(ws,k)).filter(s=>UI().weekend||P(s).getDay()%6||isSchoolDay(s)),NP=periods();
   const wn=Math.floor((Math.round((P(ws)-P(FY_START))/864e5)+((P(FY_START).getDay()-WS()+7)%7))/7)+1;
   let h=`<div class="pghead"><div class="big" style="font-size:30px">第${wn}週${ABW().on?`<span style="font-size:16px;margin-left:6px">${isBWeek(ws)?'B週':'A週'}</span>`:''}</div><div class="ym">${P(ws).getFullYear()}年<br>${sd(ws)} 〜 ${sd(add(ws,6))}</div><div class="info"><button class="arrow" data-a="wmove" data-v="-7">‹</button> <button class="arrow" data-a="wmove" data-v="7">›</button></div></div>
-  <div class="spread wide"><div class="page" style="padding:0;overflow:hidden"><div style="overflow-x:auto"><table class="wg"><colgroup><col style="width:34px">${days.map(s=>`<col style="width:${P(s).getDay()%6||isSchoolDay(s)?'auto':'9%'}">`).join('')}</colgroup><tr><th></th>${days.map(s=>`<th class="${dayCls(s)} ${s===todayIso?'today':''}" data-a="goday" data-d="${s}">${sd(s)}${stampsOf(s).length?`<div class="stps">${stampsOf(s).map(stampTag).join('')}</div>`:''}${HOL[s]?`<div class="hn">${HOL[s]}</div>`:''}${isCut(s)?`<div class="hn" style="color:var(--mute)">午後カット</div>`:''}${(()=>{const x=(S.club.plan||{})[s];return x&&x.wd&&cpActive(x)?`<div class="hn" style="color:var(--mute)">🏀 ${t0(x.from||'')}${x.to?'–'+t0(x.to):''}${x.to?`<br>完全下校 ${t0(gekou(x.to))}`:''}</div>`:''})()}${visOf(s).length?`<div style="margin-top:2px">${visOf(s).map(visChip).join('')}</div>`:''}</th>`).join('')}</tr>`;
+  ${seg('wlay',UI().wlay||'std',[['std','週案を広く'],['half','週案と記録を半分ずつ'],['full','週案を上・記録を下']])}<div class="spread wide wl-${UI().wlay||'std'}"><div class="page" style="padding:0;overflow:hidden"><div style="overflow-x:auto"><table class="wg"><colgroup><col style="width:34px">${days.map(s=>`<col style="width:${P(s).getDay()%6||isSchoolDay(s)?'auto':'9%'}">`).join('')}</colgroup><tr><th></th>${days.map(s=>`<th class="${dayCls(s)} ${s===todayIso?'today':''}" data-a="goday" data-d="${s}">${sd(s)}${stampsOf(s).length?`<div class="stps">${stampsOf(s).map(stampTag).join('')}</div>`:''}${HOL[s]?`<div class="hn">${HOL[s]}</div>`:''}${isCut(s)?`<div class="hn" style="color:var(--mute)">午後カット</div>`:''}${(()=>{const x=(S.club.plan||{})[s];return x&&x.wd&&cpActive(x)?`<div class="hn" style="color:var(--mute)">🏀 ${t0(x.from||'')}${x.to?'–'+t0(x.to):''}${x.to?`<br>完全下校 ${t0(gekou(x.to))}`:''}</div>`:''})()}${visOf(s).length?`<div style="margin-top:2px">${visOf(s).map(visChip).join('')}</div>`:''}</th>`).join('')}</tr>`;
   h+=`<tr class="evr"><th>行事</th>${days.map(s=>{const m=md(s);if(!m)return '<td class="off">年度外</td>';const ev=m.ev[s]||[];return `<td data-a="goday" data-d="${s}" style="cursor:pointer">${ev.map(e=>`<div class="we" style="border-color:${CATS[e.cat]||'#888'}">${e.time?esc(e.time)+' ':''}${esc(evT(e))}</div>`).join('')||'<span class="mute">＋</span>'}</td>`}).join('')}</tr>`;
   h+=`<tr class="evr"><th style="font-size:10px">ToDo</th>${days.map(s=>{const it=S.todos.items.filter(t=>t.due===s&&!t.wk);return `<td>${it.map(t=>`<label class="wtd ${t.done?'dn':''}"><input type="checkbox" data-a="tdone" data-id="${t.id}" ${t.done?'checked':''}>${esc(t.text)}</label>`).join('')}</td>`}).join('')}</tr>`;
   for(let p=1;p<=NP;p++){const pt=ptime(p);h+=`<tr><th>${p}${pt.s?`<div style="font-size:9px;font-weight:400;color:var(--mute)">${pt.s}</div>`:''}</th>${days.map(s=>{const m=md(s);if(!isSchoolDay(s)){const b=m&&breakOf(s);return `<td class="off">${p===1&&b&&P(s).getDay()%6?esc(b.name):p===1&&m&&m.off[s]?'授業なし':''}</td>`}const v=(m.plan[s]||{})[p]||'';return `<td>${slotSel(s,p,'wsel')}<textarea class="wp" data-f="wplan" data-d="${s}" data-p="${p}" rows="2" placeholder="">${esc(v)}</textarea></td>`}).join('')}</tr>`}
@@ -1248,6 +1256,37 @@ function vLesson(){
 
 // --- 学級 ---
 function weeksLeft(){let n=0;for(let s=todayIso>FY_START?todayIso:FY_START;s<=FY_END;s=add(s,1))if(isSchoolDay(s))n++;return Math.max(1,n/5)}
+
+function vStu(){const st=S.students.list;if(!st.length)return '<div class="card"><div class="empty">「名簿」で生徒を登録すると、1人ずつのまとめが見られます。</div></div>';
+  const no=st.some(x=>x.no===U.stuNo)?U.stuNo:st[0].no,me=st.find(x=>x.no===no);
+  let h=`<div class="stunos">${st.map(x=>`<button class="${x.no===no?'on':''}" data-a="stuno" data-v="${esc(x.no)}">${esc(x.no)}</button>`).join('')}</div>`;
+  const ac={};MONTHS.forEach(ym=>{const m=S['m-'+ym];Object.entries(m.att||{}).forEach(([d,day])=>{const c=day[no];if(c)ac[c]=(ac[c]||0)+1})});
+  const chk=(S.students.checks||[]).slice().sort((a,b)=>(a.date||'')<(b.date||'')?1:-1),cv=v=>v===1||v===true?['提出','ok']:v==='l'?['遅れ','warn']:v==='x'?['未提出','ng']:['—','none'];
+  const notes=(S.students.notes||[]).filter(x=>x.no===no).sort((a,b)=>a.date<b.date?1:-1);
+  const sc=(S.lessons.scores||[]).map(t=>[t,scTot(t,no)]).filter(([,v])=>v!=null);
+  const ck=(S.lessons.ck||[]).map(k=>[k,k.v[no]||{}]).filter(([,r])=>Object.keys(r).length);
+  h+=`<div class="card"><h3>${esc(no)}番${me&&me.name?' '+esc(me.name):''}${spB(no)} のまとめ</h3>
+  <h4>出欠</h4><div class="prog">${ATT.map(([c,l])=>`<div><b>${l}</b><span style="font-size:22px;font-weight:700;${c==='欠'&&ac[c]?'color:var(--sun)':''}">${ac[c]||0}</span></div>`).join('')}</div>
+  <h4>提出物</h4>${chk.length?`<div class="stuck">${chk.map(c=>{const [l,k]=cv((c.done||{})[no]);return `<span class="sk-${k}"><b>${l}</b>${esc(c.title)}${c.due?`<i>${sd(c.due)}</i>`:''}</span>`}).join('')}</div>`:'<div class="mute">まだありません</div>'}
+  <h4>テスト</h4>${sc.length?`<ul class="list">${sc.map(([t,v])=>`<li><div class="main">${esc(t.name)} <span class="mute">${esc(t.cls||'')}</span></div><b>${v==='ab'?'欠':v+' / '+(t.max||100)}</b></li>`).join('')}</ul>`:'<div class="mute">まだありません</div>'}
+  <h4>チェック名簿</h4>${ck.length?`<ul class="list">${ck.map(([k,r])=>`<li><div class="main">${esc(k.title)} <span class="mute">${esc(k.cls||'')}</span></div><span>${k.cols.map(c=>r[c.id]?`<span class="mute" style="font-size:12px">${esc(c.t)}</span> ${r[c.id]}`:'').filter(Boolean).join('　')}</span></li>`).join('')}</ul>`:'<div class="mute">まだありません</div>'}
+  <h4>記録（${notes.length}件）</h4>${notes.length?`<ul class="list">${notes.map(x=>`<li><span class="mute" style="width:70px;flex:none">${sd(x.date)}</span><div class="main"><span class="tag" style="margin-right:4px">${esc(x.cat||'')}</span>${esc(x.text||'')}</div></li>`).join('')}</ul>`:'<div class="mute">まだありません</div>'}
+  <div class="mute" style="font-size:12px;margin-top:8px">テストとチェック名簿は出席番号で探しているので、ほかのクラスの同じ番号の分も出ます。クラス名を見て確かめてください。</div></div>`;
+  return h}
+function hoPick(){const st=S.settings,keep=['name','school','periods','ptimes','ui','tcats','ncats','mcats','cats','duties','classes','cmeta','targets','abw','absTh','tabpos'],o={settings:{}};keep.forEach(k=>{if(st[k]!==undefined)o.settings[k]=clone(st[k])});
+  o.timetable=clone(S.timetable||{});if(S.ttB)o.ttB=clone(S.ttB);o.todos={rules:clone((S.todos||{}).rules||[])};o.lessons={plan:clone((S.lessons||{}).plan||{}),evp:clone((S.lessons||{}).evp||[])};
+  if(S.club)o.club={menus:clone(S.club.menus||[]),rule:clone(S.club.rule||{})};if(S.tpls)o.tpls=clone(S.tpls);return o}
+const HOKEY=y=>'teacher-techo-handover-'+y,THISY=+LS.slice(-4);
+function hoSend(){const o=hoPick();try{localStorage.setItem(HOKEY(THISY+1),JSON.stringify({from:THISY,at:new Date().toISOString(),data:o}))}catch(e){toast('引き継ぎを作れませんでした');return}
+  saveFile('教師手帳_引き継ぎ_'+THISY+'→'+(THISY+1)+'.json',JSON.stringify(o));toast((THISY+1)+'年度の手帳を開くと、取り込むか聞かれます')}
+function hoCard(){let x=null;try{x=JSON.parse(localStorage.getItem(HOKEY(THISY))||'null')}catch(e){}if(!x||!x.data||(S.settings.hoDone===x.at))return '';
+  return `<div class="card hocard"><h3>${x.from}年度からの引き継ぎがあります</h3><div>時間割、授業の登録、年間指導計画、くり返しToDo、文面ひな形、表示の設定を、この手帳に取り込めます。生徒の名簿・記録・予定は入りません。今ある内容は消さずに足します。</div><div class="row" style="margin-top:8px"><button class="btn" data-a="hoin">取り込む</button><button class="btn ghost" data-a="hoskip">今はしない</button></div></div>`}
+function wkExport(fmt){const f=document.getElementById('hxf').value,t=document.getElementById('hxt').value;if(!f||!t||f>t){toast('期間を正しく入れてください');return}
+  const cl=classes(),R={},NP=periods(),ms=[];for(let x=f;x<=t;x=add(x,1)){const ym=x.slice(0,7);if(!ms.includes(ym))ms.push(ym);if(!isSchoolDay(x))continue;for(let p=1;p<=NP;p++){const c=effCls(x,p);if(!c)continue;const r=R[c]||(R[c]={all:0,dn:0,m:{}});r.all++;if(x<=todayIso)r.dn++;r.m[ym]=(r.m[ym]||0)+1}}
+  const sep=fmt==='csv'?',':'\t',q=v=>fmt==='csv'&&/[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;
+  const rows=[['授業','期間の時数（予定）','うち実施（今日まで）',...ms.map(m=>+m.slice(5)+'月')],...[...cl,...Object.keys(R).filter(c=>!cl.includes(c))].filter(c=>R[c]).map(c=>[c,R[c].all,R[c].dn,...ms.map(m=>R[c].m[m]||0)])];
+  const txt=rows.map(r=>r.map(v=>q(String(v))).join(sep)).join('\n');
+  if(fmt==='csv')saveFile('授業時数_'+f.replace(/-/g,'')+'-'+t.replace(/-/g,'')+'.csv','\ufeff'+txt);else navigator.clipboard.writeText(txt).then(()=>toast('コピーしました。Excelに貼り付けられます'),()=>toast('コピーできませんでした'))}
 function vCount(){
   const cl=classes(),T=termList(),NP=periods(),R={};
   cl.forEach(c=>R[c]={m:{},t:T.map(()=>[0,0]),all:[0,0]});
@@ -1258,7 +1297,9 @@ function vCount(){
   if(!cl.includes(U.ccls))U.ccls=cl[0];
   const c=U.ccls,r=R[c],sd0=stdOf(c),tg=sd0.v,mt=meta(c),rem=Math.max(0,tg-r.all[0]),fut=r.all[1]-r.all[0],diff=r.all[1]-tg;
   const cell=x=>`<b>${x[0]}</b><span class="mute"> / ${x[1]}</span>`;
-  let h=`<div class="chips">${cl.map(x=>`<button class="chip ${x===c?'on':''}" data-a="ccls" data-v="${esc(x)}" style="border-left:4px solid ${clsColor(x)}">${esc(x)}</button>`).join('')}</div>`;
+  const t0d=(T.slice().reverse().find(t=>t.from<=todayIso)||{from:FY_START}).from;
+  let h=`<div class="card"><h3>授業時数の書き出し</h3><div class="row"><input type="date" id="hxf" value="${U.hxf||t0d}" min="${FY_START}" max="${FY_END}"><span>〜</span><input type="date" id="hxt" value="${U.hxt||(todayIso<FY_END?todayIso:FY_END)}" min="${FY_START}" max="${FY_END}"><button class="btn ghost sm" data-a="hxcopy">⧉ 表計算用にコピー</button><button class="btn ghost sm" data-a="hxcsv">📄 CSVで保存</button></div><div class="mute" style="font-size:12px;margin-top:4px">期間の中の、授業ごとの時数を月別に書き出します。学期末の報告や週案の集計に使えます。</div></div>`;
+  h+=`<div class="chips">${cl.map(x=>`<button class="chip ${x===c?'on':''}" data-a="ccls" data-v="${esc(x)}" style="border-left:4px solid ${clsColor(x)}">${esc(x)}</button>`).join('')}</div>`;
   h+=`<div class="card"><h3 style="color:${clsColor(c)}">${esc(c)} の授業時数</h3><div class="prog">${T.map((t,i)=>`<div><b>${esc(t.name)}</b><span style="font-size:20px;font-weight:700">${r.t[i][0]}</span><span class="mute"> / 予定 ${r.t[i][1]}</span></div>`).join('')}<div><b>年間</b><span style="font-size:20px;font-weight:700">${r.all[0]}</span><span class="mute"> / 予定 ${r.all[1]}</span>${tg?`<div class="mute" style="color:${r.all[1]>=tg?'var(--ok)':'var(--sun)'}">標準 ${tg}（${r.all[1]-tg>=0?'+':''}${r.all[1]-tg}）</div>`:''}</div></div>
   <div class="row" style="margin-top:12px"><select data-f="cmeta" data-c="${esc(c)}" data-k="g"><option value="">学年</option>${[1,2,3].map(n=>`<option value="${n}" ${mt.g==n?'selected':''}>${n}年</option>`).join('')}</select><select data-f="cmeta" data-c="${esc(c)}" data-k="sub"><option value="">教科を選択</option>${Object.keys(STD).map(k=>`<option ${mt.sub===k?'selected':''}>${k}</option>`).join('')}</select>
   <span class="mute">標準時数</span><input type="number" min="0" data-f="target" data-c="${esc(c)}" value="${esc((S.settings.targets||{})[c]??'')}" placeholder="${tg||'—'}" style="width:80px"></div>
@@ -1324,7 +1365,7 @@ function vSeats(){
 }
 function vClass(){
   const st=S.students.list;
-  let h=seg('csub',U.csub,[['att','出欠'],['note','記録'],['chk','提出物'],['seat','座席'],['roster','名簿'],['shoken','所見の記録'],['contact','保護者連絡'],['kondan','懇談'],['news','学級通信']]);
+  let h=seg('csub',U.csub,[['att','出欠'],['stu','生徒ごと'],['note','記録'],['chk','提出物'],['seat','座席'],['roster','名簿'],['shoken','所見の記録'],['contact','保護者連絡'],['kondan','懇談'],['news','学級通信']]);
   if(U.csub==='shoken')return h+vShokenLog();
   if(U.csub==='kondan')return h+vKondan();
   if(U.csub==='contact')return h+vContact();
@@ -1342,7 +1383,7 @@ function vClass(){
   }
   if(!st.length)return h+`<div class="card empty">まず「名簿」で生徒を登録してください。</div>`;
   if(U.csub==='chk')return h+vChecks();
-  if(U.csub==='seat')return h+vSeats();
+  if(U.csub==='seat')return h+vSeats();if(U.csub==='stu')return h+vStu();
   if(U.csub==='att'){
     const d=U.date,m=md(d),a=m.att[d]||{},cnt={};
     Object.values(m.att).forEach(day=>Object.entries(day).forEach(([no,c])=>{cnt[no]=cnt[no]||{};cnt[no][c]=(cnt[no][c]||0)+1}));
@@ -1474,15 +1515,20 @@ const isBWeek=s=>{const a=ABW();if(!a.on)return false;const n=Math.round((P(monO
 const ttOf=s=>isBWeek(s)?S.ttB:S.timetable;
 
 // --- 写真 ---
-let ASSETS;async function getAssets(){if(ASSETS!==undefined)return ASSETS;try{ASSETS=(window.claude&&claude.use)?await claude.use('assets'):null}catch(e){ASSETS=null}return ASSETS}
+let ASSETS;async function getAssets(){if(ASSETS!==undefined)return ASSETS;try{ASSETS=(window.claude&&claude.use)?await claude.use('assets'):null}catch(e){ASSETS=null}if(!ASSETS&&window.indexedDB)ASSETS=LOCALA;return ASSETS}
+const phDB=()=>new Promise((ok,ng)=>{const r=indexedDB.open('techo-photos',1);r.onupgradeneeded=()=>r.result.createObjectStore('p');r.onsuccess=()=>ok(r.result);r.onerror=()=>ng(r.error)});
+const phTx=(mode,fn)=>phDB().then(db=>new Promise((ok,ng)=>{const t=db.transaction('p',mode),st=t.objectStore('p'),q=fn(st);t.oncomplete=()=>ok(q&&q.result);t.onerror=()=>ng(t.error)}));
+const LOCURL={},LOCMISS={};
+const LOCALA={local:true,upload:async b=>{const id='loc-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);await phTx('readwrite',st=>st.put(b,id));LOCURL[id]=URL.createObjectURL(b);return {id,url:'',loc:1}},delete:async id=>{await phTx('readwrite',st=>st.delete(id));if(LOCURL[id])URL.revokeObjectURL(LOCURL[id]);delete LOCURL[id]}};
+function locLoad(id){if(LOCURL[id]||LOCMISS[id]||LOCMISS['_'+id])return;LOCMISS['_'+id]=1;phTx('readonly',st=>st.get(id)).then(b=>{if(b){LOCURL[id]=URL.createObjectURL(b);softRender()}else LOCMISS[id]=1}).catch(()=>{LOCMISS[id]=1})}
 function shrink(file,max=1600){return new Promise((ok,ng)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const r=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*r);c.height=Math.round(im.height*r);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?ok(b):ng(new Error('blob')),'image/jpeg',.82)};im.onerror=()=>{URL.revokeObjectURL(u);ng(new Error('img'))};im.src=u})}
 async function upPhoto(files,d,p){const A=await getAssets();if(!A){toast('オフライン版では写真を追加できません（claude.aiの手帳で追加してください）');return}
-  for(const f of files){try{toast('写真を保存中…');const b=await shrink(f);const r=await A.upload(b);S.photos.items.push({id:r.id,url:r.url,date:d,p:p||'',cls:p?effCls(d,+p)||'':'',cap:''});touch('photos');toast('写真を保存しました')}catch(e){toast('写真を保存できませんでした')}}render()}
-const purl=x=>x.url||('/_blob/'+x.id);
-function photoCard(d){const it=S.photos.items.filter(x=>x.date===d);
+  for(const f of files){try{toast('写真を保存中…');const b=await shrink(f);const r=await A.upload(b);S.photos.items.push({id:r.id,url:r.url,...(r.loc?{loc:1}:{}),date:d,p:p||'',cls:p?effCls(d,+p)||'':'',cap:''});touch('photos');toast('写真を保存しました')}catch(e){toast('写真を保存できませんでした')}}render()}
+const purl=x=>{if(x.loc||/^loc-/.test(x.id)){if(LOCURL[x.id])return LOCURL[x.id];locLoad(x.id);return 'data:image/svg+xml;utf8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 120"><rect width="160" height="120" fill="#eee"/><text x="80" y="58" font-size="12" text-anchor="middle" fill="#888">${LOCMISS[x.id]?'別の端末の写真':'読み込み中'}</text><text x="80" y="76" font-size="10" text-anchor="middle" fill="#aaa">${LOCMISS[x.id]?'その端末で見られます':''}</text></svg>`)}return x.url||('/_blob/'+x.id)};
+function photoCard(d){if(ASSETS===undefined)getAssets().then(()=>softRender());const it=S.photos.items.filter(x=>x.date===d);
   return `<div class="card"><h3>写真（板書・掲示物など）</h3>${it.length?`<div class="phs">${it.map(x=>`<div class="ph"><img src="${purl(x)}" loading="lazy" alt="" data-a="phview" data-id="${x.id}">${x.p?`<span class="pp">${x.p}限${x.cls?' '+esc(x.cls):''}</span>`:''}<input data-f="phcap" data-id="${x.id}" value="${esc(x.cap||'')}" placeholder="メモ"><button class="x" data-a="phdel" data-id="${x.id}">✕</button></div>`).join('')}</div>`:''}
   <div class="row" style="margin-top:6px"><select id="php" style="font-size:13px"><option value="">時限なし</option>${[...Array(periods())].map((_,k)=>`<option value="${k+1}">${k+1}限${effCls(d,k+1)?' '+esc(effCls(d,k+1)):''}</option>`).join('')}</select><label class="btn ghost sm" style="cursor:pointer">📷 写真を追加<input type="file" accept="image/*" multiple data-f="photo" data-d="${d}" style="display:none"></label></div>
-  <div class="mute" style="margin-top:6px">生徒の顔や名前が写った写真は入れないでください。写真は自動で小さくして保存します。</div></div>`}
+  <div class="mute" style="margin-top:6px">${ASSETS&&ASSETS.local?'写真はこの端末の中だけに保存します（同期はしません。ほかの端末では「別の端末の写真」と出ます）。':''}生徒の顔や名前が写った写真は入れないでください。写真は自動で小さくして保存します。</div></div>`}
 
 // --- 授業の準備チェック ---
 const prepOn=(d,p)=>!!(((md(d).prep||{})[d]||{})[p]);
@@ -2644,7 +2690,7 @@ function openSettings(tab){
     ${H('生徒名を隠す')}<label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" data-a="secopt" data-k="hideNames" ${sc.hideNames?'checked':''}>出欠・記録・チェック・座席で生徒名を「＊＊」にして番号だけ表示</label><div class="mute">授業中に画面を映すときや、人目のある場所で使うとき向け（名簿の編集画面だけは表示）。</div>`;
   }else{
     h+=`<div class="note">保存先：${db&&loaded?'あなたのClaudeアカウント（本人だけが見られる領域）。スマホ・iPad・PCで同じ内容が使えます。':'この端末のブラウザ（オフライン版）。インターネットなしで使えますが、データはこの端末の中だけにあります。ブラウザの「閲覧データの削除」をすると消えるので、週に1回は「💾 ファイルに保存」でバックアップしてください。'}</div>
-    ${syncUI(H)}${H('バックアップ')}<div class="row"><button class="btn ghost sm" data-a="copyjson">データをコピー</button><button class="btn ghost sm" data-a="bkfile">💾 ファイルに保存</button><label class="btn ghost sm" style="cursor:pointer">📂 ファイルから読み込む<input type="file" id="bkin" accept=".json,application/json,text/plain" style="display:none"></label></div><div class="mute">⚠ コピーした文字列には生徒の記録も暗号化されずに入っています。メールや共用の場所には貼らないでください。</div>
+    ${syncUI(H)}${H('次の年度へ引き継ぐ')}<div class="row"><button class="btn ghost sm" data-a="hosend">➡ ${THISY+1}年度の手帳へ引き継ぐ</button></div><div class="mute">時間割・授業の登録・年間指導計画・くり返しToDo・文面ひな形・表示の設定を、${THISY+1}年度の手帳にうつします。生徒の名簿や記録はうつしません。同じ端末で${THISY+1}年度の手帳を開くと「取り込む」が出ます。別の端末では、保存したファイルを「📂 ファイルから読み込む」→合体で入れられます。</div>${H('バックアップ')}<div class="row"><button class="btn ghost sm" data-a="copyjson">データをコピー</button><button class="btn ghost sm" data-a="bkfile">💾 ファイルに保存</button><label class="btn ghost sm" style="cursor:pointer">📂 ファイルから読み込む<input type="file" id="bkin" accept=".json,application/json,text/plain" style="display:none"></label></div><div class="mute">⚠ コピーした文字列には生徒の記録も暗号化されずに入っています。メールや共用の場所には貼らないでください。</div>
     <label>復元（コピーしたデータを貼り付け）<textarea id="restore" style="min-height:70px" placeholder="{...}"></textarea></label>
     <div class="row" style="margin-top:4px"><button class="btn sm" data-a="mergein">このデータと合体（両方残す）</button><button class="btn ghost sm" data-a="restore">このデータで上書き復元</button></div><div class="mute">合体：この端末のデータに、読み込んだデータの予定・ToDo・記録などを足します。同じ日のメモがちがうときは両方を残します。片方で消したものは、もう片方に残っていると戻ってきます。設定と暗証番号はこの端末のものを使います。</div>
     ${gcUI()}
@@ -2666,7 +2712,7 @@ document.addEventListener('click',e=>{
   const a=el.dataset.a,v=el.dataset.v;
   switch(a){
     case 'tab':U.tab=v;try{history.replaceState(null,'','#'+v)}catch(_){};window.scrollTo(0,0);break;
-    case 'seg':U[el.dataset.n]=v;break;
+    case 'seg':U[el.dataset.n]=v;if(el.dataset.n==='wlay'){S.settings.ui.wlay=v;touch('settings')}break;
     case 'dmove':U.date=clamp(add(U.date,+v));U.ym=U.date.slice(0,7);break;
     case 'dtoday':U.date=clamp(todayIso);U.ym=U.date.slice(0,7);break;
     case 'mmove':{const i=MONTHS.indexOf(U.ym)+(+v);if(i>=0&&i<12)U.ym=MONTHS[i];break}
@@ -2758,6 +2804,12 @@ document.addEventListener('click',e=>{
     case 'dtpnav':{const M={cal:[U.lastCal||'day'],lplan:['lesson','lsub','plan'],meet:['biz','bsub','meet'],biz:['biz','bsub',['meet','note'].includes(U.bsub)?'todo':(U.bsub||'todo')],note:['biz','bsub','note'],roster:['lesson','lsub','ckr'],seat:['lesson','lsub','lseat'],rec:['class','csub','shoken'],class:['class','csub',['shoken'].includes(U.csub)?'att':(U.csub||'att')],appx:['appx']}[v];if(!M)return;U.tab=M[0];if(M[1])U[M[1]]=M[2];if(v==='lplan')U.unit=null;try{history.replaceState(null,'','#'+U.tab)}catch(e){}window.scrollTo(0,0);break}
     case 'stpbox':U.stp=!U.stp;break;
     case 'stptog':{const d=el.dataset.d,m=md(d);if(!m)return;m.stamp=m.stamp||{};const a=m.stamp[d]||[],i=a.indexOf(v);if(i>=0)a.splice(i,1);else a.push(v);if(a.length)m.stamp[d]=a;else delete m.stamp[d];touch(mk(d));break}
+    case 'stuno':U.stuNo=v;break;
+    case 'hxcopy':U.hxf=document.getElementById('hxf').value;U.hxt=document.getElementById('hxt').value;wkExport('tsv');return;
+    case 'hxcsv':U.hxf=document.getElementById('hxf').value;U.hxt=document.getElementById('hxt').value;wkExport('csv');return;
+    case 'hosend':hoSend();return;
+    case 'hoin':{let x=null;try{x=JSON.parse(localStorage.getItem(HOKEY(THISY))||'null')}catch(e){}if(!x)return;const n=mergeAll(x.data);S.settings.hoDone=x.at;touch('settings');toast('取り込みました（'+n+'か所）');break}
+    case 'hoskip':{let x=null;try{x=JSON.parse(localStorage.getItem(HOKEY(THISY))||'null')}catch(e){}if(x){S.settings.hoDone=x.at;touch('settings')}break}
     case 'ckopen':U.ckOpen=el.dataset.id;break;
     case 'ckcell':{const k=(S.lessons.ck||[]).find(x=>x.id===el.dataset.id);if(!k)return;const no=el.dataset.no,c=el.dataset.c,M=['','◎','○','△','✕'],r=k.v[no]||(k.v[no]={}),nx=M[(M.indexOf(r[c]||'')+1)%M.length];if(nx)r[c]=nx;else delete r[c];if(!Object.keys(r).length)delete k.v[no];touch('lessons');break}
     case 'ckcdel':{const k=(S.lessons.ck||[]).find(x=>x.id===el.dataset.id);if(!k)return;const i=k.cols.findIndex(c=>c.id===el.dataset.c);if(i>=0)removeWithUndo(k.cols,i,'lessons','列「'+k.cols[i].t+'」');return}
