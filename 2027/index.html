@@ -687,6 +687,23 @@ table.dsch .now{background:var(--accs)}
 .upr textarea{width:100%;font:inherit;font-size:14px;min-height:48px}.upr select{width:100%;font-size:13px;padding:6px 2px}
 .upr .btn.has{background:var(--accs);border-color:var(--acc)}
 @media (max-width:699px){.uev{grid-template-columns:1fr}.uph{display:none}.upr{grid-template-columns:34px 1fr 1fr}.upr textarea:nth-of-type(2){grid-column:2/-1}}
+
+/* チェック名簿 */
+table.ckt{border-collapse:collapse;font-size:14px}
+table.ckt th,table.ckt td{border:1px solid var(--line);padding:0;text-align:center}
+table.ckt th.no{width:46px;background:rgba(160,150,120,.1);padding:4px}
+table.ckt tr:first-child th{background:rgba(160,150,120,.1);padding:3px;min-width:84px;white-space:nowrap}
+table.ckt tr:first-child th input{width:66px;font-size:13px;padding:4px;border:none;background:transparent;text-align:center;font-weight:700}
+table.ckt .ckc{width:100%;min-width:84px;height:38px;border:none;background:transparent;font-size:19px;cursor:pointer;color:var(--ink)}
+table.ckt .ckc.m0{color:#2f7d4f}table.ckt .ckc.m1{color:var(--acc)}table.ckt .ckc.m2{color:var(--warn)}table.ckt .ckc.m3{color:var(--sun)}
+table.ckt tr:nth-child(5n+1) td,table.ckt tr:nth-child(5n+1) th{border-bottom:2px solid var(--line)}
+table.ckt tr.sum td{font-size:12px;color:var(--mute);padding:5px 3px}
+
+/* 授業の座席 */
+.lseats{display:grid;gap:6px}
+.lsc{height:58px;text-align:center;font-size:22px;font-weight:700;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);width:100%;-moz-appearance:textfield}
+.lsc::-webkit-inner-spin-button,.lsc::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.lsc.empty{background:transparent;border-style:dashed;font-weight:400}.lsc.dup{border-color:var(--sun);color:var(--sun)}
 /* ===== iPad Air（縦820px・横1180px）で見やすく ===== */
 @media (min-width:800px) and (max-width:1199px){
   body{font-size:16.5px}
@@ -1096,10 +1113,10 @@ function vSched(){
 
 // --- 授業 ---
 function vLesson(){
-  let h=seg('lsub',U.lsub,[['log','授業記録'],['plan','年間計画・進度'],['count','時数集計'],['tt','時間割・授業登録'],['ban','板書計画'],['fsl','自由進度'],['score','テスト点数'],['eval','評価計画']]);
+  let h=seg('lsub',U.lsub,[['log','授業記録'],['plan','年間計画・進度'],['count','時数集計'],['tt','時間割・授業登録'],['ban','板書計画'],['fsl','自由進度'],['ckr','チェック名簿'],['lseat','授業の座席'],['score','テスト点数'],['eval','評価計画']]);
   if(U.lsub==='score')return h+vScore();
   if(U.lsub==='eval')return h+tmkCard()+vEval();
-  if(U.lsub==='ban')return h+vBan();if(U.lsub==='fsl')return h+vFsl();
+  if(U.lsub==='ban')return h+vBan();if(U.lsub==='ckr')return h+vCkr();if(U.lsub==='lseat')return h+vLseat();if(U.lsub==='fsl')return h+vFsl();
   if(U.lsub==='count')return h+vCount();
   if(U.lsub==='plan')return h+vPlan();
   if(U.lsub==='tt'){
@@ -2257,6 +2274,29 @@ function vUnit(g,i){const units=lplan()[g],u=units[i];if(!u.id){u.id='u'+Date.no
     h+=`<div class="upr"><span class="upn">${k}</span><textarea ${A('goal',k)} rows="2" placeholder="目標">${esc(o.goal||'')}</textarea><textarea ${A('act',k)} rows="2" placeholder="活動（例：帯活動→新出→Q&A→ふりかえり）">${esc(o.act||'')}</textarea><select ${A('ev',k)}><option value="">—</option>${['知・技','思・判・表','主体的','記録に残す'].map(x=>`<option ${o.ev===x?'selected':''}>${x}</option>`).join('')}</select><button class="btn ghost sm ${idx[bk]?'has':''}" data-a="ink" data-id="${bk}" data-t="${esc(u.name)} 第${k}時 板書計画">${idx[bk]?'✍':'板'}</button></div>`}
   h+=`</div><div class="mute" style="font-size:12px;margin-top:6px">時間の数は年間指導計画の「時数」です。「板」で手書きの板書計画を書けます。書いた内容は同期されます。</div></div>`;
   return h}
+
+
+function lsOf(c){const L=S.lessons.seat||(S.lessons.seat={});return L[c]||(L[c]={r:6,c:6,map:{}})}
+function vLseat(){const cl=classes();if(!cl.length)return '<div class="card"><div class="empty">「時間割・授業登録」で授業を登録すると、クラスごとに座席表を作れます。</div></div>';
+  const c=cl.includes(U.lscls)?U.lscls:(cl.includes(U.lcls)?U.lcls:cl[0]),o=lsOf(c),R=o.r,C=o.c,dup={};Object.values(o.map).forEach(n=>dup[n]=(dup[n]||0)+1);
+  let h=`<div class="chips" style="margin-bottom:8px">${cl.map(x=>`<button class="chip ${x===c?'on':''}" data-a="lscls" data-c="${esc(x)}" style="border-left:4px solid ${clsColor(x)}">${esc(x)}</button>`).join('')}</div>`;
+  h+=`<div class="card"><h3>${esc(c)} の座席表</h3><div class="row" style="margin-bottom:8px"><span class="mute">列</span><select data-f="lsrc" data-c="${esc(c)}" data-k="c">${[3,4,5,6,7,8,9].map(n=>`<option ${n==C?'selected':''}>${n}</option>`).join('')}</select><span class="mute">行</span><select data-f="lsrc" data-c="${esc(c)}" data-k="r">${[3,4,5,6,7,8,9].map(n=>`<option ${n==R?'selected':''}>${n}</option>`).join('')}</select>
+  <button class="btn ghost sm" data-a="lsorder" data-c="${esc(c)}" data-n="${R*C}">番号順に入れる（左の列の前から）</button><button class="btn ghost sm" data-a="lsclear" data-c="${esc(c)}">空にする</button></div>
+  <div class="kyotaku">前（教卓）</div><div class="lseats" style="grid-template-columns:repeat(${C},1fr)">`;
+  for(let r=0;r<R;r++)for(let k=0;k<C;k++){const key=r+'-'+k,n=o.map[key];h+=`<input class="lsc ${n?'':'empty'} ${n&&dup[n]>1?'dup':''}" type="number" inputmode="numeric" min="1" max="99" data-f="lsno" data-c="${esc(c)}" data-k="${key}" value="${n||''}" placeholder="—">`}
+  h+=`</div><div class="mute" style="margin-top:8px">各席に出席番号を入れます（名前は入りません）。空のマスは空席・通路です。同じ番号が2か所にあると赤くなります。</div></div>`;
+  return h}
+function vCkr(){const L=S.lessons.ck||(S.lessons.ck=[]),cl=classes(),k=L.find(x=>x.id===U.ckOpen)||L[L.length-1];
+  let h=`<div class="card"><h3>新しいチェック名簿</h3><form class="add" data-form="ckr" style="margin:0"><div class="row"><input name="title" class="grow" placeholder="例：音読テスト Unit 3／ワーク提出／スピーキング" required><select name="cls"><option value="">（クラスなし）</option>${cl.map(c=>`<option ${c===U.lcls?'selected':''}>${esc(c)}</option>`).join('')}</select><label style="width:84px">人数<input type="number" name="n" value="${S.students.list.length||30}" min="1" max="45"></label></div><div class="row"><input name="cols" class="grow" placeholder="列の名前を「、」区切りで（例：1回目、2回目、再テスト）"><button class="btn">作る</button></div></form><div class="mute" style="font-size:12px">出席番号だけで記録します（名前は入りません）。マスをタップすると ◎→○→△→✕→空 と変わります。</div></div>`;
+  if(!L.length)return h+'<div class="card"><div class="empty">まだありません</div></div>';
+  h+=`<div class="chips" style="margin-bottom:8px">${L.map(x=>`<button class="chip ${k&&x.id===k.id?'on':''}" data-a="ckopen" data-id="${x.id}">${esc(x.title)}${x.cls?`<small style="margin-left:4px;opacity:.7">${esc(x.cls)}</small>`:''}</button>`).join('')}</div>`;
+  const cnt=c=>{const o={'◎':0,'○':0,'△':0,'✕':0};for(let i=1;i<=k.n;i++){const m=(k.v[i]||{})[c.id];if(m)o[m]++}return o};
+  h+=`<div class="card"><h3>${esc(k.title)}${k.cls?` <span class="mute" style="font-weight:400">${esc(k.cls)}</span>`:''}<span style="margin-left:auto"></span><button class="btn ghost sm" data-a="ckcopy" data-id="${k.id}">⧉ 表計算用にコピー</button><button class="x" data-a="ckdel" data-id="${k.id}" title="この名簿を消す">✕</button></h3>
+  <div style="overflow-x:auto"><table class="ckt"><tr><th class="no">番号</th>${k.cols.map(c=>`<th><input data-f="ckt" data-id="${k.id}" data-c="${c.id}" value="${esc(c.t)}"><button class="x" data-a="ckcdel" data-id="${k.id}" data-c="${c.id}" title="列を消す">✕</button></th>`).join('')}</tr>`;
+  for(let i=1;i<=k.n;i++){const r=k.v[i]||{};h+=`<tr><th class="no">${i}</th>${k.cols.map(c=>`<td><button class="ckc m${['◎','○','△','✕'].indexOf(r[c.id]||'')}" data-a="ckcell" data-id="${k.id}" data-no="${i}" data-c="${c.id}">${r[c.id]||''}</button></td>`).join('')}</tr>`}
+  h+=`<tr class="sum"><th class="no">集計</th>${k.cols.map(c=>{const o=cnt(c);return `<td>${Object.entries(o).filter(([,n])=>n).map(([m,n])=>`${m}${n}`).join(' ')||'—'}</td>`}).join('')}</tr></table></div>
+  <form class="add" data-form="ckcol" style="margin-top:8px"><input type="hidden" name="id" value="${k.id}"><div class="row"><input name="t" class="grow" placeholder="列を足す（例：3回目）" required><button class="btn ghost">列を足す</button></div></form></div>`;
+  return h}
 function vPlan(){const P0=lplan(),g=U.pg||'1',units=P0[g]||[],tot=units.reduce((a,u)=>a+u.hours,0);if(U.unit!=null&&units[U.unit])return vUnit(g,U.unit);U.unit=null;
   let h=`<div class="chips">${['1','2','3'].map(x=>`<button class="chip ${g===x?'on':''}" data-a="pg" data-v="${x}">${x}年</button>`).join('')}</div>`;
   const cls=classes().filter(c=>meta(c).g===g);
@@ -2608,6 +2648,14 @@ document.addEventListener('click',e=>{
     case 'wexp':exportWeek(v,el.dataset.w);return;
     case 'repdel':{const i=(S.todos.rules||[]).findIndex(x=>x.id===el.dataset.id);if(i>=0)removeWithUndo(S.todos.rules,i,'todos','くり返し');return}
     case 'menudel':{const i=(S.club.menus||[]).findIndex(x=>x.id===el.dataset.id);if(i>=0)removeWithUndo(S.club.menus,i,'club','ひな形');return}
+    case 'lsorder':{const o=lsOf(el.dataset.c);o.map={};let n=0;const N=+el.dataset.n||0;for(let c=0;c<o.c;c++)for(let r=0;r<o.r;r++){n++;if(n<=N)o.map[r+'-'+c]=n}touch('lessons');break}
+    case 'lsclear':{lsOf(el.dataset.c).map={};touch('lessons');break}
+    case 'lscls':U.lscls=el.dataset.c;break;
+    case 'ckopen':U.ckOpen=el.dataset.id;break;
+    case 'ckcell':{const k=(S.lessons.ck||[]).find(x=>x.id===el.dataset.id);if(!k)return;const no=el.dataset.no,c=el.dataset.c,M=['','◎','○','△','✕'],r=k.v[no]||(k.v[no]={}),nx=M[(M.indexOf(r[c]||'')+1)%M.length];if(nx)r[c]=nx;else delete r[c];if(!Object.keys(r).length)delete k.v[no];touch('lessons');break}
+    case 'ckcdel':{const k=(S.lessons.ck||[]).find(x=>x.id===el.dataset.id);if(!k)return;const i=k.cols.findIndex(c=>c.id===el.dataset.c);if(i>=0)removeWithUndo(k.cols,i,'lessons','列「'+k.cols[i].t+'」');return}
+    case 'ckdel':{const L=S.lessons.ck||[],i=L.findIndex(x=>x.id===el.dataset.id);if(i>=0){U.ckOpen=null;removeWithUndo(L,i,'lessons','名簿「'+L[i].title+'」')}return}
+    case 'ckcopy':{const k=(S.lessons.ck||[]).find(x=>x.id===el.dataset.id);if(!k)return;const t=['番号\t'+k.cols.map(c=>c.t).join('\t'),...[...Array(k.n)].map((_,i)=>(i+1)+'\t'+k.cols.map(c=>((k.v[i+1]||{})[c.id]||'')).join('\t'))].join('\n');navigator.clipboard.writeText(t).then(()=>toast('コピーしました。Excelに貼り付けられます'),()=>toast('コピーできませんでした'));return}
     case 'pg':U.pg=v;U.unit=null;break;case 'uopen':U.pg=el.dataset.g;U.unit=+el.dataset.i;window.scrollTo(0,0);break;case 'uclose':U.unit=null;window.scrollTo(0,0);break;
     case 'unitdel':{const a=lplan()[el.dataset.g];removeWithUndo(a,+el.dataset.i,'lessons','単元');return}
     case 'unitup':{const a=lplan()[el.dataset.g],i=+el.dataset.i;if(i>0){[a[i-1],a[i]]=[a[i],a[i-1]];touch('lessons')}break}
@@ -2839,6 +2887,9 @@ document.addEventListener('input',e=>{
   else if(f==='work'){const d=el.dataset.d,w=S.work.days[d]=S.work.days[d]||{};w[el.dataset.k]=v;if(!w.in&&!w.out&&(w.brk==null||w.brk===''))delete S.work.days[d];touch('work')}
   else if(f==='wstd'){S.work.std[el.dataset.k]=el.dataset.k==='brk'?(+v||0):v;touch('work')}
   else if(f==='tpl'){const x=S.tpls.items.find(z=>z.id===el.dataset.id);if(x){x.body=v;touch('tpls')}}
+  else if(f==='lsno'){const o=lsOf(el.dataset.c),k=el.dataset.k,n=+v;if(n>0)o.map[k]=n;else delete o.map[k];touch('lessons')}
+  else if(f==='lsrc'){const o=lsOf(el.dataset.c);o[el.dataset.k]=Math.max(2,Math.min(9,+v||6));touch('lessons')}
+  else if(f==='ckt'){const k=(S.lessons.ck||[]).find(x=>x.id===el.dataset.id);if(k){const c=k.cols.find(z=>z.id===el.dataset.c);if(c&&v){c.t=v;touch('lessons')}}}
   else if(f==='uplan'){const a=lplan()[el.dataset.g],u=a&&a[+el.dataset.i];if(u){const n=el.dataset.n,k=el.dataset.k;if(n){u.ls=u.ls||{};const o=u.ls[n]||(u.ls[n]={});if(v)o[k]=v;else delete o[k];if(!Object.keys(o).length)delete u.ls[n]}else{if(v)u[k]=v;else delete u[k]}touch('lessons')}}
   else if(f==='unit'){const a=lplan()[el.dataset.g],u=a&&a[+el.dataset.i];if(u){u[el.dataset.k]=el.dataset.k==='hours'?(+v||0):v;touch('lessons')}}
   else if(f==='qa'){qaPreview();return}
@@ -2869,6 +2920,8 @@ document.addEventListener('submit',e=>{
       (m.ev[x]=m.ev[x]||[]).push(e);m.ev[x].sort((a,b)=>(a.time||'99')<(b.time||'99')?-1:1);if(g.off){m.off=m.off||{};m.off[x]=1}touch(mk(x));k++;x=add(x,1)}
     if(n>1)toast(g.title+' を'+k+'日分入れました')}
   else if(t==='yev'){if(!g.title||!g.date)return;const d=clamp(g.date),m=md(d);(m.ev[d]=m.ev[d]||[]).push({time:'',title:g.title,cat:g.cat});touch(mk(d));toast(sd(d)+'に追加しました')}
+  else if(t==='ckr'){if(!g.title)return;const L=S.lessons.ck||(S.lessons.ck=[]),id=uid8();L.push({id,title:g.title,cls:g.cls||'',n:Math.max(1,Math.min(45,+g.n||30)),cols:(g.cols||'').split(/[、,，\s]+/).filter(Boolean).slice(0,30).map(x=>({id:uid8(),t:x})),v:{}});U.ckOpen=id;touch('lessons')}
+  else if(t==='ckcol'){const k=(S.lessons.ck||[]).find(x=>x.id===g.id);if(!k||!g.t)return;g.t.split(/[、,，]+/).filter(Boolean).forEach(x=>k.cols.push({id:uid8(),t:x.trim()}));touch('lessons')}
   else if(t==='cls'){const n=g.name.replace(/[,、，]/g,' ').trim();if(!n)return;const a=classes();if(a.includes(n)){toast('「'+n+'」は登録済みです');return}a.push(n);setClasses(a)}
   else if(t==='nb'){if(!g.title)return;const id=uid8();S.notes.items.push({id,title:g.title,date:U.date});touch('notes');render();openInk('n-'+id,g.title);return}
   else if(t==='swap'){if(!g.who)return;S.swaps.items.push({id:uid8(),date:g.date,p:+g.p,who:g.who,kind:g.kind,memo:g.memo,done:false});touch('swaps')}
