@@ -704,6 +704,56 @@ table.ckt tr.sum td{font-size:12px;color:var(--mute);padding:5px 3px}
 .lsc{height:58px;text-align:center;font-size:22px;font-weight:700;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);width:100%;-moz-appearance:textfield}
 .lsc::-webkit-inner-spin-button,.lsc::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 .lsc.empty{background:transparent;border-style:dashed;font-weight:400}.lsc.dup{border-color:var(--sun);color:var(--sun)}
+
+/* ===== テーマ：プランナー（ティーチャーズプランナー風） ===== */
+html.dtp{--bg:#f3f3f3;--card:#fff;--ink:#333;--mute:#8a8a8a;--line:#cfcfcf;--acc:#4b6a8a;--onacc:#fff;--accs:#eef2f6;--tabc:#555}
+html.dtp body{background:#f3f3f3!important;font-family:"Hiragino Sans","Noto Sans JP","Yu Gothic UI",system-ui,sans-serif}
+html.dtp main{--tabc:#555!important}
+html.dtp header{background:#fafafa;border-bottom:1px solid #d6d6d6}
+html.dtp header h1{font-size:15px;font-weight:600;color:#555}
+html.dtp .card,html.dtp .page,html.dtp .spread>.page{border:1px solid #c9c9c9!important;border-radius:0!important;box-shadow:none!important}
+html.dtp .card h3{font-size:14px;font-weight:600;color:#555;border-bottom:1px solid #d9d9d9;background:#f0f0f0;margin:-12px -14px 10px;padding:7px 14px}
+html.dtp .card h3::before{display:none}
+html.dtp .page h4{font-size:12.5px;font-weight:600;color:#666;background:#f0f0f0;border:1px solid #d6d6d6;padding:3px 8px;margin:10px 0 4px}
+html.dtp .pghead{border-bottom:1px solid #bdbdbd}
+html.dtp .pghead .big{color:#444!important;font-weight:500}
+html.dtp .nowbar{border-radius:0;box-shadow:none;border:1px solid #d6d6d6}
+html.dtp .btn{border-radius:3px}html.dtp .btn:not(.ghost){background:#5d7896;border-color:#5d7896}
+html.dtp .btn.ghost{border-color:#bdbdbd;color:#555;background:#fafafa}
+html.dtp .chip{border-radius:3px}
+html.dtp input,html.dtp select,html.dtp textarea:not(.lined){border-radius:2px;border:1px solid #d0d0d0;background:#fff}
+html.dtp .seg{border-radius:0;border:1px solid #bdbdbd;background:#e9e9e9;padding:0;gap:0}
+html.dtp .seg button{border-radius:0;color:#555;border-right:1px solid #cfcfcf;font-size:13.5px}
+html.dtp .seg button.on{background:#fff;color:#222;font-weight:600;box-shadow:inset 0 -2px 0 #777}
+html.dtp table.wg th,html.dtp table.wg td,html.dtp table.dsch th,html.dtp table.dsch td,html.dtp table.ckt th,html.dtp table.ckt td,html.dtp table.ct th,html.dtp table.ct td{border-color:#c9c9c9}
+html.dtp table.wg th{background:#f0f0f0}
+html.dtp .cal .d{border-radius:0;border-color:#d3d3d3}
+html.dtp .cal .h{background:#f0f0f0;border:1px solid #d3d3d3;color:#666}
+html.dtp .mlr{border-color:#d6d6d6}html.dtp .mld{background:#f6f6f6}
+/* 上のメニュー（カレンダー｜授業計画｜…） */
+@media (min-width:700px){
+  html.dtp nav{gap:0!important;justify-content:center!important;padding:8px 12px 0!important}
+  html.dtp nav button{flex:0 1 auto!important;min-width:0!important;max-width:none!important;padding:7px 12px!important;margin:0!important;border-radius:0!important;background:#e6e6e6!important;color:#555!important;border:1px solid #bdbdbd!important;border-left:none!important;font-size:14px!important;letter-spacing:.04em!important;opacity:1!important;box-shadow:none!important;font-weight:400!important}
+  html.dtp nav button:first-child{border-left:1px solid #bdbdbd!important}
+  html.dtp nav button.on{background:#fff!important;color:#222!important;font-weight:600!important;padding-top:7px!important;box-shadow:inset 0 -2px 0 #666!important}
+  html.dtp nav button b,html.dtp nav button::before{display:none!important}
+  html.dtp.tabtop main{padding-top:calc(20px + 46px)!important}
+}
+@media (min-width:800px) and (max-width:1199px){html.dtp nav button{font-size:14.5px!important;padding:8px 10px!important}}
+/* カレンダーの 年｜月｜週｜日 */
+html.dtp.tabtop nav button,html.dtp.tabtop nav button.on{padding:7px 11px!important;min-width:0!important}
+html.dtp.tabtop nav button.on{font-size:inherit}
+@media (min-width:700px){html.dtp.tabtop nav button,html.dtp.tabtop nav button.on{font-size:14px!important}}
+html.dtp table.wg select.wsel,html.dtp table.wg textarea.wp{border:none!important;background:transparent!important}
+html.dtp .pgl{gap:0}html.dtp .pgl .pgs{display:none}
+html.dtp .pgl button{border-radius:0;border:1px solid #bdbdbd;border-left:none;background:#ececec;color:#555;padding:5px 12px}
+html.dtp .pgl button:first-child{border-left:1px solid #bdbdbd}
+html.dtp .pgl button.on{background:#fff;color:#222;border-color:#bdbdbd;box-shadow:inset 0 -2px 0 #666;font-weight:600}
+html.dark.dtp{--bg:#2b2b2b;--card:#383838;--ink:#e6e6e6;--mute:#a8a8a8;--line:#555}
+html.dark.dtp .card h3,html.dark.dtp .page h4,html.dark.dtp table.wg th,html.dark.dtp .cal .h,html.dark.dtp .mld{background:#444!important;color:#ddd!important;border-color:#555!important}
+html.dark.dtp nav button{background:#444!important;color:#ccc!important;border-color:#666!important}html.dark.dtp nav button.on{background:#5a5a5a!important;color:#fff!important}
+html.dark.dtp .pgl button{background:#444;color:#ccc;border-color:#666}html.dark.dtp .pgl button.on{background:#5a5a5a;color:#fff}
+html.dark.dtp .seg{background:#444;border-color:#666}html.dark.dtp .seg button{color:#ccc;border-color:#555}html.dark.dtp .seg button.on{background:#5a5a5a;color:#fff}
 /* ===== iPad Air（縦820px・横1180px）で見やすく ===== */
 @media (min-width:800px) and (max-width:1199px){
   body{font-size:16.5px}
@@ -769,12 +819,12 @@ const lunch=()=>Object.assign({s:'12:35',e:'13:10'},S.settings.lunch||{});
 const lum=h=>{const n=parseInt(h.slice(1),16),r=(n>>16)/255,g=(n>>8&255)/255,b=(n&255)/255;return .2126*r+.7152*g+.0722*b};
 function setHH(){const h=document.querySelector('header');if(h)document.documentElement.style.setProperty('--hh',h.offsetHeight+'px')}
 window.addEventListener('resize',()=>setHH());
-function applySettings(){const u=UI(),de=document.documentElement;de.classList.toggle('tabtop',(u.tabpos||'top')==='top');setTimeout(setHH,0);
+function applySettings(){const u=UI(),de=document.documentElement;de.classList.toggle('tabtop',(u.tabpos||'top')==='top'||u.skin==='dtp');setTimeout(setHH,0);
   const hr=new Date().getHours(),dk=u.theme==='dark'||(u.theme==='night'&&(hr>=19||hr<6))||(u.theme==='auto'&&matchMedia('(prefers-color-scheme:dark)').matches);
   de.classList.toggle('dark',dk);de.classList.toggle('light',!dk&&u.theme!=='auto');
   if(u.accent){de.style.setProperty('--acc',u.accent);de.style.setProperty('--onacc',lum(u.accent)>.55?'#111':'#fff');de.style.setProperty('--accs',u.accent+'22')}else{de.style.removeProperty('--acc');de.style.removeProperty('--onacc');de.style.removeProperty('--accs')}
   if(dk&&!u.accent&&(u.skin||'std')!=='std'){de.style.removeProperty('--acc');const c0=getComputedStyle(de).getPropertyValue('--acc').trim();if(/^#[0-9a-f]{6}$/i.test(c0)&&lum(c0)<.5){const n=parseInt(c0.slice(1),16),mx=x=>Math.round(x+(255-x)*.45);const r=mx(n>>16),g=mx(n>>8&255),b=mx(n&255);de.style.setProperty('--acc','rgb('+r+','+g+','+b+')');de.style.setProperty('--onacc','#111')}}
-  de.style.setProperty('--z',u.font||1);if(u.skin==='telop')u.skin='std';de.dataset.skin=u.skin||'std';de.style.setProperty('--ball',svgURI(BALL_SVG));de.style.setProperty('--glove',svgURI(GLOVE_SVG));de.style.setProperty('--steam',svgURI(STEAM_SVG));de.style.setProperty('--gls',svgURI(GLS_SVG));de.style.setProperty('--sign',svgURI(SIGN_SVG));de.style.setProperty('--burst',svgURI(BURST_SVG));de.style.setProperty('--chip',svgURI(CHIP_SVG));de.style.setProperty('--batt',svgURI(BATT_SVG));de.style.setProperty('--circ',svgURI(CIRC_SVG));de.style.setProperty('--car',svgURI(CAR_SVG));de.style.setProperty('--road',svgURI(ROAD_SVG));de.style.setProperty('--drop',svgURI(DROP_SVG));
+  de.style.setProperty('--z',u.font||1);if(u.skin==='telop')u.skin='std';de.dataset.skin=u.skin==='dtp'?'basic':(u.skin||'std');de.classList.toggle('dtp',u.skin==='dtp');de.style.setProperty('--ball',svgURI(BALL_SVG));de.style.setProperty('--glove',svgURI(GLOVE_SVG));de.style.setProperty('--steam',svgURI(STEAM_SVG));de.style.setProperty('--gls',svgURI(GLS_SVG));de.style.setProperty('--sign',svgURI(SIGN_SVG));de.style.setProperty('--burst',svgURI(BURST_SVG));de.style.setProperty('--chip',svgURI(CHIP_SVG));de.style.setProperty('--batt',svgURI(BATT_SVG));de.style.setProperty('--circ',svgURI(CIRC_SVG));de.style.setProperty('--car',svgURI(CAR_SVG));de.style.setProperty('--road',svgURI(ROAD_SVG));de.style.setProperty('--drop',svgURI(DROP_SVG));
   const sc=S.settings;CATS=sc.cats&&sc.cats.length?Object.fromEntries(sc.cats.filter(c=>c.n).map(c=>[c.n,c.c])):CATS0;if(!CATS['プライベート'])CATS=Object.assign({},CATS,{'プライベート':'#e07a5f'});
   const sp=t=>String(t||'').split(/[,、，\n]+/).map(x=>x.trim()).filter(Boolean);
   TCATS=sp(sc.tcats).length?sp(sc.tcats):['学級','授業','部活','県英研','文化委員会','校務','その他'];
@@ -936,6 +986,9 @@ const CIRC_SVG=`<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" fi
 const BURST_SVG=`<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><path d="M50 4l9 20 21-9-6 22 22 6-18 13 14 18-23-1 1 23-20-12-12 20-8-22-22 7 9-21L0 54l20-12L8 22l23 2 2-22z" fill="#ffd400" stroke="#111" stroke-width="4" stroke-linejoin="round"/><path d="M50 30v26" stroke="#e8312a" stroke-width="10" stroke-linecap="round"/><circle cx="50" cy="70" r="6" fill="#e8312a"/></svg>`;
 const svgURI=x=>'url("data:image/svg+xml;utf8,'+encodeURIComponent(x)+'")';
 const TABS=[['day','1日','◉'],['week','週','▤'],['month','月','▦'],['lesson','授業','✎'],['class','学級','☺'],['biz','校務','☑'],['appx','付録','❖']];
+
+const DTPN=[['cal','カレンダー'],['lplan','授業計画'],['meet','会議・面談'],['biz','校務'],['note','ノート'],['roster','名簿'],['seat','座席表'],['rec','個人記録表'],['class','学級'],['appx','付録']];
+function dtpCur(){const t=U.tab;if(t==='day'||t==='week'||t==='month')return 'cal';if(t==='lesson')return U.lsub==='ckr'?'roster':U.lsub==='lseat'?'seat':'lplan';if(t==='biz')return U.bsub==='meet'?'meet':U.bsub==='note'?'note':'biz';if(t==='class')return U.csub==='shoken'?'rec':U.csub==='seat'?'seat':'class';return t}
 function render(){
   if(LOCKED){document.getElementById('app').innerHTML='';return}
   const sc=SEC();if(S.settings.numOnly){const real=S.students.list;S.students.list=real.map(x=>Object.assign({},x,{name:''}));try{render0()}finally{S.students.list=real}return}
@@ -943,6 +996,8 @@ function render(){
   render0()}
 function render0(){
   applySettings();const tv=UI().tabs||{};const VT=TABS.filter(([k])=>k==='day'||tv[k]!==0);if(U.tab!=='cover'&&!VT.some(t=>t[0]===U.tab))U.tab='day';
+  if(U.tab==='day'||U.tab==='week'||U.tab==='month')U.lastCal=U.tab;
+  if(UI().skin==='dtp'&&window.innerWidth>=700){const cur=dtpCur();document.getElementById('nav').innerHTML=DTPN.map(([k,l])=>`<button data-a="dtpnav" data-v="${k}" class="${cur===k?'on':''}">${l}</button>`).join('')}else
   document.getElementById('nav').innerHTML=VT.map(([k,l,i])=>`<button data-a="tab" data-v="${k}" class="${U.tab===k?'on':''}" style="--tc:${tabColor(k)};--tt:${tabText(k)}"><b>${i}</b>${l}</button>`).join('');
   document.querySelector('main').style.setProperty('--tabc',tabColor(U.tab)||'var(--acc)');
   const v={cover:vCover,appx:vAppx,day:vDay,week:vWeek,month:vMonth,lesson:vLesson,class:vClass,biz:vBiz}[U.tab]();
@@ -1045,11 +1100,11 @@ function vCover(){const st=S.settings,du=(st.duties||[]).filter(x=>x.v),sk=UI().
   if(sk!=='std')return `<div class="cover"><div class="cv cv-${sk}"><div class="deco"></div><div class="sd">SCHOOL DIARY</div><div class="yr">2026</div><div class="ttl">教師手帳</div><div class="sd" style="margin-top:10px;letter-spacing:.2em">令和8年度　2026.4 — 2027.3</div>
   <div class="who">${esc(st.school||'学校名')}<br>${esc(st.name||'氏名')}${st.homeroom?'　'+esc(st.homeroom)+' 担任':''}</div>
   <button class="go" data-a="tab" data-v="${UI().start&&UI().start!=='cover'?UI().start:'day'}">手帳をひらく →</button></div></div>
-  <div class="row" style="justify-content:center;margin-top:12px"><span class="mute">テーマ</span>${[['std','標準'],['ball','ボールパーク'],['comic','コミック'],['sauna','ととのい'],['glasses','メガネ'],['basic','ベーシック'],['road','ロードトリップ'],['gadget','ガジェット'],['minimal','ミニマル']].map(([v,l])=>`<button class="chip ${sk===v?'on':''}" data-a="skin" data-v="${v}">${l}</button>`).join('')}</div>`;
+  <div class="row" style="justify-content:center;margin-top:12px"><span class="mute">テーマ</span>${[['std','標準'],['ball','ボールパーク'],['comic','コミック'],['sauna','ととのい'],['glasses','メガネ'],['basic','ベーシック'],['road','ロードトリップ'],['gadget','ガジェット'],['minimal','ミニマル'],['dtp','プランナー']].map(([v,l])=>`<button class="chip ${sk===v?'on':''}" data-a="skin" data-v="${v}">${l}</button>`).join('')}</div>`;
   return `<div class="cover"><div class="cv" style="--cvc:${UI().cover||'#2b4a6b'}"><div class="band"></div><div class="sd">SCHOOL DIARY</div><div class="yr">2026</div><div class="ttl">教師手帳</div><div class="sd" style="margin-top:10px;letter-spacing:.2em">令和8年度　2026.4 — 2027.3</div>
   <div class="who">${esc(st.school||'学校名')}<br>${esc(st.name||'氏名')}${st.homeroom?'　'+esc(st.homeroom)+' 担任':''}${du.length?`<br><span style="font-size:12px;opacity:.8">${du.slice(0,3).map(x=>esc(x.v)).join('／')}</span>`:''}</div>
   <button class="go" data-a="tab" data-v="${UI().start&&UI().start!=='cover'?UI().start:'day'}">手帳をひらく →</button></div></div>
-  <div class="row" style="justify-content:center;margin-top:12px"><span class="mute">テーマ</span>${[['std','標準'],['ball','ボールパーク'],['comic','コミック'],['sauna','ととのい'],['glasses','メガネ'],['basic','ベーシック'],['road','ロードトリップ'],['gadget','ガジェット'],['minimal','ミニマル']].map(([v,l])=>`<button class="chip ${sk===v?'on':''}" data-a="skin" data-v="${v}">${l}</button>`).join('')}<span class="mute" style="margin-left:10px">表紙の色</span>${['#2b4a6b','#6b2b2b','#2b5a40','#3a3a3a','#7a6240','#4a3b6b','#b07a8a'].map(c=>`<button data-a="ui" data-k="cover" data-v="${c}" style="width:26px;height:26px;border-radius:50%;border:2px solid ${UI().cover===c?'var(--ink)':'transparent'};background:${c};cursor:pointer"></button>`).join('')}</div>`}
+  <div class="row" style="justify-content:center;margin-top:12px"><span class="mute">テーマ</span>${[['std','標準'],['ball','ボールパーク'],['comic','コミック'],['sauna','ととのい'],['glasses','メガネ'],['basic','ベーシック'],['road','ロードトリップ'],['gadget','ガジェット'],['minimal','ミニマル'],['dtp','プランナー']].map(([v,l])=>`<button class="chip ${sk===v?'on':''}" data-a="skin" data-v="${v}">${l}</button>`).join('')}<span class="mute" style="margin-left:10px">表紙の色</span>${['#2b4a6b','#6b2b2b','#2b5a40','#3a3a3a','#7a6240','#4a3b6b','#b07a8a'].map(c=>`<button data-a="ui" data-k="cover" data-v="${c}" style="width:26px;height:26px;border-radius:50%;border:2px solid ${UI().cover===c?'var(--ink)':'transparent'};background:${c};cursor:pointer"></button>`).join('')}</div>`}
 function vAppx(){
   const sub=U.asub||'cohort';let h=seg('asub',sub,[['cohort','入学・卒業年'],['wareki','和暦・西暦'],['hours','授業時数'],['hol','祝日'],['memo','メモ']]);
   const wa=y=>y>=2019?'令和'+(y===2019?'元':y-2018):y>=1989?'平成'+(y===1989?'元':y-1988):'昭和'+(y-1925);
@@ -2490,7 +2545,7 @@ function openSettings(tab){
     ${H('テーマカラー')}<div class="row">${AC.map(([c,l])=>`<button class="chip ${u.accent===c?'on':''}" data-a="ui" data-k="accent" data-v="${c}">${c?`<span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:${c};vertical-align:-1px;margin-right:4px"></span>`:''}${l}</button>`).join('')}<label style="margin:0;display:flex;align-items:center;gap:4px">自由に<input type="color" data-f="ui" data-k="accent" value="${u.accent||'#2b5a8a'}" style="width:44px;height:32px;padding:2px"></label></div>
     ${H('プライベートの予定')}<div class="row"><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" data-a="hidepriv" ${u.hidePriv?'checked':''} style="width:auto">「🔒 予定あり」と表示して中身を隠す（人に画面を見せるとき）</label></div>
     ${H('タブの位置（iPad・パソコン）')}<div class="row">${[['top','上'],['right','右（手帳のインデックス風）']].map(([v,l])=>`<button class="chip ${(u.tabpos||'top')===v?'on':''}" data-a="ui" data-k="tabpos" data-v="${v}">${l}</button>`).join('')}</div>
-    ${H('デザインテーマ')}<div class="row">${[['std','標準（手帳）'],['ball','ボールパーク（オレンジ×黒）'],['comic','コミック（白黒×赤・黄）'],['sauna','ととのい（木×水風呂ブルー）'],['glasses','メガネ（白黒×べっこう）'],['basic','ベーシック（白×グレー×ネイビー）'],['road','ロードトリップ（地図×標識グリーン）'],['gadget','ガジェット（グラファイト×シアン×LED）'],['minimal','ミニマル（白×すりガラス）']].map(([v,l])=>`<button class="chip ${(u.skin||'std')===v?'on':''}" data-a="skin" data-v="${v}">${l}</button>`).join('')}</div>
+    ${H('デザインテーマ')}<div class="row">${[['std','標準（手帳）'],['ball','ボールパーク（オレンジ×黒）'],['comic','コミック（白黒×赤・黄）'],['sauna','ととのい（木×水風呂ブルー）'],['glasses','メガネ（白黒×べっこう）'],['basic','ベーシック（白×グレー×ネイビー）'],['road','ロードトリップ（地図×標識グリーン）'],['gadget','ガジェット（グラファイト×シアン×LED）'],['minimal','ミニマル（白×すりガラス）'],['dtp','プランナー（ティーチャーズプランナー風・白×グレーの線）']].map(([v,l])=>`<button class="chip ${(u.skin||'std')===v?'on':''}" data-a="skin" data-v="${v}">${l}</button>`).join('')}</div>
     ${H('明るさ')}<div class="row">${[['auto','端末に合わせる'],['light','ライト'],['dark','ダーク'],['night','夜だけダーク（19時〜6時）']].map(([v,l])=>`<button class="chip ${u.theme===v?'on':''}" data-a="ui" data-k="theme" data-v="${v}">${l}</button>`).join('')}</div>
     ${H('週の始まり')}<div class="row">${[[1,'月曜'],[0,'日曜']].map(([v,l])=>`<button class="chip ${+u.weekStart===v?'on':''}" data-a="ui" data-k="weekStart" data-v="${v}">${l}</button>`).join('')}</div>
     ${H('週案の土日')}<div class="row">${[[1,'表示する'],[0,'表示しない']].map(([v,l])=>`<button class="chip ${+u.weekend===v?'on':''}" data-a="ui" data-k="weekend" data-v="${v}">${l}</button>`).join('')}<span class="mute">（授業日にした土曜は表示）</span></div>
@@ -2651,6 +2706,7 @@ document.addEventListener('click',e=>{
     case 'lsorder':{const o=lsOf(el.dataset.c);o.map={};let n=0;const N=+el.dataset.n||0;for(let c=0;c<o.c;c++)for(let r=0;r<o.r;r++){n++;if(n<=N)o.map[r+'-'+c]=n}touch('lessons');break}
     case 'lsclear':{lsOf(el.dataset.c).map={};touch('lessons');break}
     case 'lscls':U.lscls=el.dataset.c;break;
+    case 'dtpnav':{const M={cal:[U.lastCal||'day'],lplan:['lesson','lsub','plan'],meet:['biz','bsub','meet'],biz:['biz','bsub',['meet','note'].includes(U.bsub)?'todo':(U.bsub||'todo')],note:['biz','bsub','note'],roster:['lesson','lsub','ckr'],seat:['lesson','lsub','lseat'],rec:['class','csub','shoken'],class:['class','csub',['shoken'].includes(U.csub)?'att':(U.csub||'att')],appx:['appx']}[v];if(!M)return;U.tab=M[0];if(M[1])U[M[1]]=M[2];if(v==='lplan')U.unit=null;try{history.replaceState(null,'','#'+U.tab)}catch(e){}window.scrollTo(0,0);break}
     case 'ckopen':U.ckOpen=el.dataset.id;break;
     case 'ckcell':{const k=(S.lessons.ck||[]).find(x=>x.id===el.dataset.id);if(!k)return;const no=el.dataset.no,c=el.dataset.c,M=['','◎','○','△','✕'],r=k.v[no]||(k.v[no]={}),nx=M[(M.indexOf(r[c]||'')+1)%M.length];if(nx)r[c]=nx;else delete r[c];if(!Object.keys(r).length)delete k.v[no];touch('lessons');break}
     case 'ckcdel':{const k=(S.lessons.ck||[]).find(x=>x.id===el.dataset.id);if(!k)return;const i=k.cols.findIndex(c=>c.id===el.dataset.c);if(i>=0)removeWithUndo(k.cols,i,'lessons','列「'+k.cols[i].t+'」');return}
