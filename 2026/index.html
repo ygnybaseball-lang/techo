@@ -639,6 +639,22 @@ html.dark .hpad,html.dark .hpad canvas{filter:none}
 .dfold>summary{cursor:pointer;color:var(--acc);font-weight:700;font-size:14px;padding:4px 0;list-style:none}.dfold>summary::-webkit-details-marker{display:none}.dfold>summary::before{content:'▸ ';}.dfold[open]>summary::before{content:'▾ ';}details.card.dfold>.card{box-shadow:none;border:none;padding:8px 0 0;margin:0;border-top:1px dashed var(--line);border-radius:0}
 .ttbig h3{font-size:17px}.ttbig .period{grid-template-columns:46px 150px 1fr auto;gap:8px;padding:9px 0}.ttbig .period .n{font-size:26px}.ttbig .period .n small{font-size:11px;margin-top:2px}.ttbig select.psel{font-size:19px;padding:8px 2px}.ttbig .period input{font-size:17px;padding:10px 10px}.ttbig .pbt .btn{padding:7px 9px;font-size:14px}@media (max-width:560px){.ttbig .period{grid-template-columns:40px 112px 1fr auto}.ttbig select.psel{font-size:17px}}
 .period.lunch{background:rgba(224,161,0,.09);border-radius:8px}.ttbig .period.lunch{padding:8px 4px}
+
+/* 月間リスト（1日1行） */
+.mlist{padding:4px 0!important;background:var(--card);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.mlr{display:grid;grid-template-columns:58px 1fr 34%;align-items:stretch;border-bottom:1px solid var(--line);min-height:40px}
+.mlr.off{background:rgba(120,110,90,.06)}
+.mlr.today{box-shadow:inset 4px 0 0 var(--tabc,var(--acc))}
+.mld{display:flex;align-items:baseline;gap:5px;padding:8px 6px 6px 12px;cursor:pointer;border-right:1px solid var(--line)}
+.mld b{font-size:18px}.mld span{font-size:12px;color:var(--mute)}
+.mlr.sun .mld,.mlr.hol .mld{color:var(--sun)}.mlr.sat .mld{color:var(--sat)}
+.mle{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;padding:6px 8px;font-size:13.5px;min-width:0}
+.mle .we{border-left:3px solid;padding:1px 6px;cursor:pointer;background:var(--card)}
+.mle .wtd{font-size:13px}
+.mlh{font-size:12px;color:var(--mute)}.mlc{font-size:12.5px;color:var(--mute)}
+.mlm{border:none;border-left:1px dashed var(--line);background:transparent;resize:none;padding:8px;font:inherit;font-size:13.5px;min-height:40px;width:100%}
+.mlw{height:6px;background:var(--line);opacity:.5}
+@media (max-width:699px){.mlr{grid-template-columns:50px 1fr}.mlm{grid-column:1/-1;border-left:none;border-top:1px dashed var(--line)}}
 /* ===== iPad Air（縦820px・横1180px）で見やすく ===== */
 @media (min-width:800px) and (max-width:1199px){
   body{font-size:16.5px}
@@ -936,7 +952,7 @@ function weekTodo(ws){const we=add(ws,6),I=S.todos.items,inW=t=>t.due&&t.due>=ws
 function todoLi(t){const over=t.due&&t.due<todayIso&&!t.done;return `<li class="${t.done?'done':''}"><input type="checkbox" class="chk" data-a="tdone" data-id="${t.id}" ${t.done?'checked':''}><div class="main">${t.rid?'🔁 ':''}${esc(t.text)}<div class="due ${over?'over':''}">${t.cat?esc(t.cat)+'　':''}${t.due?'期限 '+sd(t.due):''}${t.rem&&!t.done?`<span class="remtag">🔔 ${sd(t.rem.slice(0,10))} ${t0(t.rem.slice(11))}</span>`:''}</div></div>${t.done?'':`<button class="x" data-a="trem" data-id="${t.id}" title="リマインド" style="font-size:15px">${t.rem?'🔔':'🔕'}</button>`}<button class="x" data-a="tdel" data-id="${t.id}">✕</button></li>`}
 
 // --- 予定 ---
-function vMonth(){U.sched=U.mview||'month';return seg('mview',U.sched,[['month','月間'],['cal','年間カレンダー'],['year','年間行事']])+vSched()}
+function vMonth(){U.sched=U.mview||'month';return seg('mview',U.sched,[['month','月間（ブロック）'],['list','月間（リスト）'],['cal','年間カレンダー'],['year','年間行事']])+vSched()}
 function vWeek(){
   const ws=add(U.date,-((P(U.date).getDay()-WS()+7)%7)),days=[...Array(7)].map((_,k)=>add(ws,k)).filter(s=>UI().weekend||P(s).getDay()%6||isSchoolDay(s)),NP=periods();
   const wn=Math.floor((Math.round((P(ws)-P(FY_START))/864e5)+((P(FY_START).getDay()-WS()+7)%7))/7)+1;
@@ -1000,6 +1016,13 @@ function vSched(){
     <h4>今月の行事</h4>${evl.length?`<ul class="list">${evl.map(x=>m.ev[x].map(e=>`<li data-a="goday" data-d="${x}" style="cursor:pointer;padding:4px 0"><span class="mute" style="width:56px;flex:none">${sd(x)}</span>${tag(e.cat)}<div class="main">${esc(evT(e))}</div></li>`).join('')).join('')}</ul>`:'<div class="empty">—</div>'}
     <h4>今月が期限のToDo</h4><ul class="list">${mt.length?mt.map(todoLi).join(''):'<li class="empty">—</li>'}</ul></div></div>
     <div class="mute" style="margin-top:4px">日付をタップすると、その日のページを開きます</div>`;
+  }else if(U.sched==='list'){
+    const [y,mo]=U.ym.split('-').map(Number),n=new Date(y,mo,0).getDate(),i=MONTHS.indexOf(U.ym),m=S['m-'+U.ym];
+    h+=`<div class="pghead"><div class="big">${mo}</div><div class="ym">${y}<br>月間リスト</div><div class="info"><button class="arrow" data-a="mmove" data-v="-1" ${i<=0?'disabled':''}>‹</button> <button class="arrow" data-a="mmove" data-v="1" ${i>=11?'disabled':''}>›</button></div></div><div class="page mlist">`;
+    for(let dd=1;dd<=n;dd++){const s=U.ym+'-'+pad(dd),dw=P(s).getDay(),ev=m.ev[s]||[],td=S.todos.items.filter(t=>t.due===s),cp=(S.club.plan||{})[s],sc=isSchoolDay(s),bk=breakOf(s);
+      if(dw===WS()&&dd>1)h+=`<div class="mlw"></div>`;
+      h+=`<div class="mlr ${dayCls(s)} ${s===todayIso?'today':''} ${sc?'':'off'}"><div class="mld" data-a="goday" data-d="${s}"><b>${dd}</b><span>${WD[dw]}</span></div><div class="mle">${HOL[s]?`<span class="mlh">${HOL[s]}</span>`:''}${!sc&&bk&&dw%6?`<span class="mlh">${esc(bk.name)}</span>`:''}${isCut(s)?`<span class="mlh">午後カット</span>`:''}${ev.map(e=>`<span class="we" style="border-color:${CATS[e.cat]||'#888'}" data-a="goday" data-d="${s}">${e.big?'★':''}${e.time?esc(e.time)+' ':''}${esc(evT(e))}</span>`).join('')}${cp&&cpActive(cp)?`<span class="mlc">🏀 ${esc(cp.title||'部活')} ${t0(cp.from||'')}${cp.to?'–'+t0(cp.to):''}</span>`:''}${td.map(t=>`<label class="wtd ${t.done?'dn':''}"><input type="checkbox" data-a="tdone" data-id="${t.id}" ${t.done?'checked':''}>${esc(t.text)}</label>`).join('')}</div><textarea class="mlm" data-f="wmemo" data-d="${s}" rows="1" placeholder="メモ">${esc(m.memo[s]||'')}</textarea></div>`}
+    h+=`</div><div class="mute" style="margin-top:4px">1日1行の月間リストです。日付をタップでその日のページへ。メモは1日のページ・週の「日々の記録」と同じです。</div>`;
   }else if(U.sched==='cal'){
     h+=`<div class="pghead"><div class="big" style="font-size:34px">2026</div><div class="ym">年度 年間カレンダー<br>2026年4月 〜 2027年3月</div></div><div class="mini">`;
     MONTHS.forEach(ym=>{const [y,mo]=ym.split('-').map(Number),f=new Date(y,mo-1,1),off=(f.getDay()-WS()+7)%7,n=new Date(y,mo,0).getDate(),m=S['m-'+ym];
