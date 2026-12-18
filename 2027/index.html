@@ -676,6 +676,17 @@ table.dsch col:first-child{width:92px}
 table.dsch .now{background:var(--accs)}
 .dsi{display:flex;gap:3px;align-items:flex-start;margin-bottom:4px;line-height:1.35}.dsi input{margin:2px 0 0;flex:none}.dsi i{font-style:normal;color:var(--mute);margin-right:3px}
 .dsi.dn span{text-decoration:line-through;color:var(--mute)}.dsi.over span{color:var(--sun)}
+
+/* 単元計画・授業計画 */
+.uev{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.uev b{display:block;font-size:12.5px;margin-bottom:3px;color:var(--tabc,var(--acc))}.uev textarea{width:100%;min-height:70px;font:inherit;font-size:14px}
+.upl{border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.uph,.upr{display:grid;grid-template-columns:38px 1fr 1.4fr 96px 46px;gap:6px;align-items:start;padding:6px 8px}
+.uph{background:rgba(160,150,120,.12);font-size:12px;font-weight:700;color:var(--mute)}
+.upr{border-top:1px solid var(--line)}.upr:nth-child(odd){background:rgba(160,150,120,.04)}
+.upn{font-size:18px;font-weight:700;text-align:center;padding-top:6px;color:var(--tabc,var(--acc))}
+.upr textarea{width:100%;font:inherit;font-size:14px;min-height:48px}.upr select{width:100%;font-size:13px;padding:6px 2px}
+.upr .btn.has{background:var(--accs);border-color:var(--acc)}
+@media (max-width:699px){.uev{grid-template-columns:1fr}.uph{display:none}.upr{grid-template-columns:34px 1fr 1fr}.upr textarea:nth-of-type(2){grid-column:2/-1}}
 /* ===== iPad Air（縦820px・横1180px）で見やすく ===== */
 @media (min-width:800px) and (max-width:1199px){
   body{font-size:16.5px}
@@ -2233,12 +2244,25 @@ function allUnits(){const P0=lplan(),o=[];['1','2','3'].forEach(g=>(P0[g]||[]).f
 function plannedAt(units,d){let sum=0;const ym=d.slice(0,7);units.forEach(u=>{if(!u.end)return;if(u.end<ym)sum+=u.hours;else if(u.end===ym){const days=new Date(+ym.slice(0,4),+ym.slice(5),0).getDate();sum+=u.hours*Math.min(1,+d.slice(8)/days)}});return Math.round(sum)}
 function unitAt(units,h){let c=0;for(const u of units){c+=u.hours;if(h<c)return u.name}return units.length?'（全単元終了）':'—'}
 function actualHours(cls){let n=0;for(let x=FY_START;x<=todayIso&&x<=FY_END;x=add(x,1)){if(!isSchoolDay(x))continue;for(let p=1;p<=periods();p++)if(effCls(x,p)===cls)n++}return n}
-function vPlan(){const P0=lplan(),g=U.pg||'1',units=P0[g]||[],tot=units.reduce((a,u)=>a+u.hours,0);
+
+function vUnit(g,i){const units=lplan()[g],u=units[i];if(!u.id){u.id='u'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);touch('lessons')}
+  const idx=S.notes.idx||{},ls=u.ls||{},n=Math.max(1,+u.hours||0),A=(k,n2)=>`data-f="uplan" data-g="${g}" data-i="${i}" data-k="${k}"${n2?` data-n="${n2}"`:''}`;
+  let h=`<div class="row" style="margin-bottom:8px"><button class="btn ghost sm" data-a="uclose">‹ ${g}年の年間指導計画</button><span style="margin-left:auto"></span>${i>0?`<button class="btn ghost sm" data-a="uopen" data-g="${g}" data-i="${i-1}">‹ ${esc(units[i-1].name)}</button>`:''}${i<units.length-1?`<button class="btn ghost sm" data-a="uopen" data-g="${g}" data-i="${i+1}">${esc(units[i+1].name)} ›</button>`:''}</div>`;
+  h+=`<div class="pghead"><div class="big" style="font-size:28px">${esc(u.name)}</div><div class="ym">${g}年　単元計画<br>${u.hours}時間・${+(u.end||'').slice(5)||'—'}月までに終える</div></div>`;
+  h+=`<div class="card"><h3>単元の目標</h3><textarea class="lined" ${A('goal')} rows="3" style="min-height:76px" placeholder="例：自分の好きなことについて、理由をつけて3文以上で伝えることができる">${esc(u.goal||'')}</textarea>
+  <h4 style="margin-top:10px">評価規準</h4><div class="uev">${[['evk','知識・技能'],['evs','思考・判断・表現'],['eva','主体的に学習に取り組む態度']].map(([k,l])=>`<div><b>${l}</b><textarea ${A(k)} rows="3">${esc(u[k]||'')}</textarea></div>`).join('')}</div>
+  <h4 style="margin-top:10px">単元のメモ（教材・準備・パフォーマンステストなど）</h4><textarea class="lined" ${A('memo')} rows="2" style="min-height:56px">${esc(u.memo||'')}</textarea></div>`;
+  h+=`<div class="card"><h3>授業計画（全${n}時間）</h3><div class="upl"><div class="uph"><span>時</span><span>本時の目標</span><span>主な活動</span><span>評価</span><span>板書</span></div>`;
+  for(let k=1;k<=n;k++){const o=ls[k]||{},bk='ub-'+u.id+'-'+k;
+    h+=`<div class="upr"><span class="upn">${k}</span><textarea ${A('goal',k)} rows="2" placeholder="目標">${esc(o.goal||'')}</textarea><textarea ${A('act',k)} rows="2" placeholder="活動（例：帯活動→新出→Q&A→ふりかえり）">${esc(o.act||'')}</textarea><select ${A('ev',k)}><option value="">—</option>${['知・技','思・判・表','主体的','記録に残す'].map(x=>`<option ${o.ev===x?'selected':''}>${x}</option>`).join('')}</select><button class="btn ghost sm ${idx[bk]?'has':''}" data-a="ink" data-id="${bk}" data-t="${esc(u.name)} 第${k}時 板書計画">${idx[bk]?'✍':'板'}</button></div>`}
+  h+=`</div><div class="mute" style="font-size:12px;margin-top:6px">時間の数は年間指導計画の「時数」です。「板」で手書きの板書計画を書けます。書いた内容は同期されます。</div></div>`;
+  return h}
+function vPlan(){const P0=lplan(),g=U.pg||'1',units=P0[g]||[],tot=units.reduce((a,u)=>a+u.hours,0);if(U.unit!=null&&units[U.unit])return vUnit(g,U.unit);U.unit=null;
   let h=`<div class="chips">${['1','2','3'].map(x=>`<button class="chip ${g===x?'on':''}" data-a="pg" data-v="${x}">${x}年</button>`).join('')}</div>`;
   const cls=classes().filter(c=>meta(c).g===g);
   h+=`<div class="card"><h3>${g}年の進度（今日まで）</h3>${cls.length?`<table class="ct"><tr><th>授業</th><th>実施</th><th>予定</th><th>差</th><th>今の単元</th><th>予定の単元</th></tr>${cls.map(c=>{const a=actualHours(c),pl=plannedAt(units,todayIso<FY_START?FY_START:todayIso),d=a-pl;return `<tr><td style="color:${clsColor(c)};font-weight:700">${esc(c)}</td><td><b>${a}</b></td><td>${pl}</td><td style="font-weight:700;color:${d>=0?'var(--ok)':'var(--sun)'}">${d>=0?'+':''}${d}</td><td>${esc(unitAt(units,a))}</td><td class="mute">${esc(unitAt(units,pl))}</td></tr>`}).join('')}</table>`:`<div class="empty">${g}年の授業がまだ登録されていません。「時数集計」で授業の学年を選ぶと、ここに出ます。</div>`}
   <div class="mute" style="font-size:12px;margin-top:6px">実施＝時間割と1日ページの変更から数えた今日までの時数。予定＝下の計画の「終わる月」から計算した今日までの時数。</div></div>`;
-  h+=`<div class="card"><h3>${g}年の年間指導計画（合計 ${tot}時間）</h3>${units.length?`<table class="ct"><tr><th>#</th><th>単元</th><th>時数</th><th>終わる月</th><th></th></tr>${units.map((u,i)=>`<tr><td>${i+1}</td><td><input data-f="unit" data-g="${g}" data-i="${i}" data-k="name" value="${esc(u.name)}" style="width:100%"></td><td><input type="number" data-f="unit" data-g="${g}" data-i="${i}" data-k="hours" value="${u.hours}" style="width:64px"></td><td><select data-f="unit" data-g="${g}" data-i="${i}" data-k="end">${MONTHS.map(ym=>`<option value="${ym}" ${u.end===ym?'selected':''}>${+ym.slice(5)}月</option>`).join('')}</select></td><td><button class="x" data-a="unitup" data-g="${g}" data-i="${i}" title="上へ">↑</button><button class="x" data-a="unitdel" data-g="${g}" data-i="${i}">✕</button></td></tr>`).join('')}</table>`:`<div class="empty">まだ単元がありません。</div><button class="btn ghost sm" data-a="unittpl" data-v="${g}">ひな形を入れる（Unit 0〜8・合計140時間の目安）</button>`}
+  h+=`<div class="card"><h3>${g}年の年間指導計画（合計 ${tot}時間）</h3>${units.length?`<table class="ct"><tr><th>#</th><th>単元</th><th>時数</th><th>終わる月</th><th></th></tr>${units.map((u,i)=>`<tr><td>${i+1}</td><td><input data-f="unit" data-g="${g}" data-i="${i}" data-k="name" value="${esc(u.name)}" style="width:100%"></td><td><input type="number" data-f="unit" data-g="${g}" data-i="${i}" data-k="hours" value="${u.hours}" style="width:64px"></td><td><select data-f="unit" data-g="${g}" data-i="${i}" data-k="end">${MONTHS.map(ym=>`<option value="${ym}" ${u.end===ym?'selected':''}>${+ym.slice(5)}月</option>`).join('')}</select></td><td style="white-space:nowrap"><button class="btn ghost sm" data-a="uopen" data-g="${g}" data-i="${i}" title="単元計画・授業計画">📘 単元計画${u.ls&&Object.keys(u.ls).length?`<small style="margin-left:3px;color:var(--mute)">${Object.values(u.ls).filter(x=>x&&(x.goal||x.act)).length}/${u.hours}</small>`:''}</button><button class="x" data-a="unitup" data-g="${g}" data-i="${i}" title="上へ">↑</button><button class="x" data-a="unitdel" data-g="${g}" data-i="${i}">✕</button></td></tr>`).join('')}</table>`:`<div class="empty">まだ単元がありません。</div><button class="btn ghost sm" data-a="unittpl" data-v="${g}">ひな形を入れる（Unit 0〜8・合計140時間の目安）</button>`}
   <form class="add" data-form="unit"><input type="hidden" name="gr" value="${g}"><div class="row"><input name="name" class="grow" placeholder="単元名（例：Unit 3）" required><input type="number" name="hours" placeholder="時数" style="width:80px"><select name="end">${MONTHS.map(ym=>`<option value="${ym}">${+ym.slice(5)}月</option>`).join('')}</select><button class="btn">追加</button></div></form>
   <div class="mute" style="font-size:12px">単元名は教科書に合わせて自由に変えられます。授業記録の「単元」欄で候補として出ます。</div></div>`;
   return h}
@@ -2584,7 +2608,7 @@ document.addEventListener('click',e=>{
     case 'wexp':exportWeek(v,el.dataset.w);return;
     case 'repdel':{const i=(S.todos.rules||[]).findIndex(x=>x.id===el.dataset.id);if(i>=0)removeWithUndo(S.todos.rules,i,'todos','くり返し');return}
     case 'menudel':{const i=(S.club.menus||[]).findIndex(x=>x.id===el.dataset.id);if(i>=0)removeWithUndo(S.club.menus,i,'club','ひな形');return}
-    case 'pg':U.pg=v;break;
+    case 'pg':U.pg=v;U.unit=null;break;case 'uopen':U.pg=el.dataset.g;U.unit=+el.dataset.i;window.scrollTo(0,0);break;case 'uclose':U.unit=null;window.scrollTo(0,0);break;
     case 'unitdel':{const a=lplan()[el.dataset.g];removeWithUndo(a,+el.dataset.i,'lessons','単元');return}
     case 'unitup':{const a=lplan()[el.dataset.g],i=+el.dataset.i;if(i>0){[a[i-1],a[i]]=[a[i],a[i-1]];touch('lessons')}break}
     case 'unittpl':{const P0=lplan(),mo=['2027-04','2027-05','2027-06','2027-07','2027-09','2027-10','2027-11','2027-12','2028-01','2028-03'];const nm=['Unit 0（導入）','Unit 1','Unit 2','Unit 3','Unit 4','Unit 5','Unit 6','Unit 7','Unit 8','まとめ・復習'],hr=[8,15,15,15,15,15,15,15,15,12];P0[v]=nm.map((n,i)=>({id:uid8(),name:n,hours:hr[i],end:mo[i]}));touch('lessons');toast('ひな形を入れました。単元名・時数・月を教科書に合わせて直してください');break}
@@ -2815,6 +2839,7 @@ document.addEventListener('input',e=>{
   else if(f==='work'){const d=el.dataset.d,w=S.work.days[d]=S.work.days[d]||{};w[el.dataset.k]=v;if(!w.in&&!w.out&&(w.brk==null||w.brk===''))delete S.work.days[d];touch('work')}
   else if(f==='wstd'){S.work.std[el.dataset.k]=el.dataset.k==='brk'?(+v||0):v;touch('work')}
   else if(f==='tpl'){const x=S.tpls.items.find(z=>z.id===el.dataset.id);if(x){x.body=v;touch('tpls')}}
+  else if(f==='uplan'){const a=lplan()[el.dataset.g],u=a&&a[+el.dataset.i];if(u){const n=el.dataset.n,k=el.dataset.k;if(n){u.ls=u.ls||{};const o=u.ls[n]||(u.ls[n]={});if(v)o[k]=v;else delete o[k];if(!Object.keys(o).length)delete u.ls[n]}else{if(v)u[k]=v;else delete u[k]}touch('lessons')}}
   else if(f==='unit'){const a=lplan()[el.dataset.g],u=a&&a[+el.dataset.i];if(u){u[el.dataset.k]=el.dataset.k==='hours'?(+v||0):v;touch('lessons')}}
   else if(f==='qa'){qaPreview();return}
   else if(f==='cmeta'){const c=el.dataset.c;S.settings.cmeta=S.settings.cmeta||{};S.settings.cmeta[c]=Object.assign(meta(c),{[el.dataset.k]:v});touch('settings')}
