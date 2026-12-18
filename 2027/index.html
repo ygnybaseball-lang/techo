@@ -775,6 +775,16 @@ html.dark.dtp .card h3,html.dark.dtp .page h4,html.dark.dtp table.wg th,html.dar
 html.dark.dtp nav button{background:#444!important;color:#ccc!important;border-color:#666!important}html.dark.dtp nav button.on{background:#5a5a5a!important;color:#fff!important}
 html.dark.dtp .pgl button{background:#444;color:#ccc;border-color:#666}html.dark.dtp .pgl button.on{background:#5a5a5a;color:#fff}
 html.dark.dtp .seg{background:#444;border-color:#666}html.dark.dtp .seg button{color:#ccc;border-color:#555}html.dark.dtp .seg button.on{background:#5a5a5a;color:#fff}
+
+/* スタンプ */
+.stp{display:inline-block;font-size:11.5px;line-height:1.3;padding:1px 6px;border-radius:3px;background:var(--sc);color:#fff;font-weight:700;margin:1px 2px 1px 0;white-space:nowrap}
+button.stp{border:1.5px solid var(--sc);background:transparent;color:var(--sc);font-size:14px;padding:5px 10px;cursor:pointer;font-family:inherit}
+button.stp.on{background:var(--sc);color:#fff}
+.stpbox{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 10px;padding:8px;border:1px dashed var(--line);border-radius:8px;background:var(--card)}
+.stps{margin:1px 0}.cal .d .stp{font-size:10px;padding:0 4px}
+/* 欠席の見守り */
+.absw.warn{border-left:4px solid var(--sun)!important}
+.absl{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline;margin:4px 0}.absl b{font-size:13px;color:var(--sun);margin-right:4px}.absl span{font-size:15px}.absl i{font-style:normal;color:var(--sun);font-weight:700}
 /* ===== iPad Air（縦820px・横1180px）で見やすく ===== */
 @media (min-width:800px) and (max-width:1199px){
   body{font-size:16.5px}
@@ -1010,6 +1020,23 @@ const TABS=[['day','1日','◉'],['week','週','▤'],['month','月','▦'],['le
 
 const DTPN=[['cal','カレンダー'],['lplan','授業計画'],['meet','会議・面談'],['biz','校務'],['note','ノート'],['roster','名簿'],['seat','座席表'],['rec','個人記録表'],['class','学級'],['appx','付録']];
 function dtpCur(){const t=U.tab;if(t==='day'||t==='week'||t==='month')return 'cal';if(t==='lesson')return U.lsub==='ckr'?'roster':U.lsub==='lseat'?'seat':'lplan';if(t==='biz')return U.bsub==='meet'?'meet':U.bsub==='note'?'note':'biz';if(t==='class')return U.csub==='shoken'?'rec':U.csub==='seat'?'seat':'class';return t}
+
+const STAMPS=[['重要','#d64545'],['至急','#d64545'],['職員会議','#c2410c'],['学年会議','#2f6fb3'],['出張','#b7791f'],['研修','#2f6fb3'],['締切','#7c4dbd'],['提出','#7c4dbd'],['テスト','#c2410c'],['行事','#2f8a5f'],['休み','#6b7280'],['確認','#6b7280']];
+const stampsOf=d=>{const m=md(d);return (m&&m.stamp&&m.stamp[d])||[]};
+const stampC=n=>(STAMPS.find(x=>x[0]===n)||[0,'#6b7280'])[1];
+const stampTag=n=>`<span class="stp" style="--sc:${stampC(n)}">${esc(n)}</span>`;
+function stampBox(d){if(!U.stp)return '';const on=stampsOf(d);return `<div class="stpbox">${STAMPS.map(([n])=>`<button class="stp ${on.includes(n)?'on':''}" style="--sc:${stampC(n)}" data-a="stptog" data-d="${d}" data-v="${n}">${n}</button>`).join('')}<span class="mute" style="font-size:12px">押すとこの日に付きます。もう一度押すと外れます。月・週・リストのページにも出ます。</span></div>`}
+function absWatch(){const st=S.students.list;if(!st.length)return '';const th=+(S.settings.absTh||7),tot={},last=[];
+  MONTHS.forEach(ym=>{const m=S['m-'+ym];Object.entries(m.att||{}).forEach(([d,day])=>{if(d>todayIso)return;Object.entries(day).forEach(([no,c])=>{if(c==='欠')tot[no]=(tot[no]||0)+1})})});
+  for(let x=todayIso,k=0;k<40&&last.length<3;k++,x=add(x,-1)){if(x<FY_START)break;if(isSchoolDay(x))last.push(x)}
+  const con=last.length===3?st.filter(s=>last.every(x=>((md(x).att[x]||{})[s.no])==='欠')).map(s=>s.no):[];
+  const many=st.filter(s=>(tot[s.no]||0)>=th).sort((a,b)=>tot[b.no]-tot[a.no]);
+  const nm=no=>{const s=st.find(z=>z.no===no);return `${esc(no)}番${s&&s.name?' '+esc(s.name):''}`};
+  return `<div class="card absw ${many.length||con.length?'warn':''}"><h3>欠席の見守り<span style="margin-left:auto"></span><span class="mute" style="font-weight:400;font-size:12.5px">目安</span><select data-f="set" data-k="absTh" style="width:auto;margin-left:4px">${[3,5,7,10,15,20,30].map(n=>`<option value="${n}" ${n===th?'selected':''}>${n}日</option>`).join('')}</select></h3>
+  ${con.length?`<div class="absl"><b>3日続けて欠席</b>${con.map(no=>`<span>${nm(no)}</span>`).join('')}</div>`:''}
+  ${many.length?`<div class="absl"><b>今年度 ${th}日以上</b>${many.map(s=>`<span>${nm(s.no)}　<i>${tot[s.no]}日</i></span>`).join('')}</div>`:''}
+  ${!con.length&&!many.length?'<div class="mute">いま気になる欠席はありません</div>':''}
+  <div class="mute" style="font-size:12px;margin-top:4px">「欠」だけを数えています（遅刻・早退・出席停止などは入れません）。年30日が長期欠席の目安です。</div></div>`}
 function render(){
   if(LOCKED){document.getElementById('app').innerHTML='';return}
   const sc=SEC();if(S.settings.numOnly){const real=S.students.list;S.students.list=real.map(x=>Object.assign({},x,{name:''}));try{render0()}finally{S.students.list=real}return}
@@ -1035,7 +1062,7 @@ function vDay(){
   const wk=Math.floor((nth-1+((P(FY_START).getDay()-WS()+7)%7))/7)+1;
   let h=`<div class="pghead"><div class="big">${dd0.getDate()}</div><div><div class="ym">${dd0.getFullYear()}年 ${dd0.getMonth()+1}月</div><div class="wd" style="color:${dayCls(d)==='sat'?'var(--sat)':dayCls(d)?'var(--sun)':'inherit'}">${WD[w]}曜日${HOL[d]?`<span style="font-size:13px;margin-left:6px">${HOL[d]}</span>`:''}</div></div>
   <div class="info">${UI().skin==='road'?'🚗 旅程 '+nth+'日目・第'+wk+'区間':'年度 '+nth+'日目・第'+wk+'週'}${ABW().on?(isBWeek(d)?'（B週）':'（A週）'):''}<br>${isSchoolDay(d)?'授業日':breakOf(d)?esc(breakOf(d).name):'休日'}　残り授業日 ${left}日</div></div>
-  <div class="row" style="margin:-4px 0 10px"><button class="arrow" data-a="dmove" data-v="-1">‹</button><button class="arrow" data-a="dmove" data-v="1">›</button><input type="date" data-f="date" value="${d}" min="${FY_START}" max="${FY_END}"><button class="btn ghost sm" data-a="dtoday">今日</button><button class="btn ghost sm ${isNc(d)?'has':''}" data-a="nctog" data-d="${d}" title="この日を自分の日直にする／やめる" style="${isNc(d)?'background:var(--acc);color:#fff;border-color:var(--acc)':''}">🔑 日直</button><span style="margin-left:auto">${seg('dash',U.dash?'1':'',[['','ページ'],['1','一覧']])}</span></div>${alertBar()}${ncCard(d)}`;
+  <div class="row" style="margin:-4px 0 10px"><button class="arrow" data-a="dmove" data-v="-1">‹</button><button class="arrow" data-a="dmove" data-v="1">›</button><input type="date" data-f="date" value="${d}" min="${FY_START}" max="${FY_END}"><button class="btn ghost sm" data-a="dtoday">今日</button><button class="btn ghost sm ${isNc(d)?'has':''}" data-a="nctog" data-d="${d}" title="この日を自分の日直にする／やめる" style="${isNc(d)?'background:var(--acc);color:#fff;border-color:var(--acc)':''}">🔑 日直</button><button class="btn ghost sm ${U.stp?'has':''}" data-a="stpbox" title="スタンプ">🏷 スタンプ</button>${stampsOf(d).map(stampTag).join('')}<span style="margin-left:auto">${seg('dash',U.dash?'1':'',[['','ページ'],['1','一覧']])}</span></div>${stampBox(d)}${alertBar()}${ncCard(d)}`;
   if(U.dash)return h+vDash();
   h+=`<div class="cols"><div>`;
   h+=`<div class="card"><h3>行事・予定${evs.some(isPriv)?`<button class="btn ghost sm" style="margin-left:8px" data-a="hidepriv2" title="プライベートを隠す／見せる">${UI().hidePriv?'🔒':'👁'}</button>`:''}${evs.length?`<button class="btn ghost sm" style="margin-left:auto" data-a="dcp" data-d="${d}">⧉ まとめてコピー</button>`:''}</h3><ul class="list">${evs.length?evs.map((e,i)=>`<li>${tag(e.cat)}<div class="main">${e.time?`<b>${esc(e.time)}</b> `:'<span class="mute" style="font-size:11px">終日 </span>'}${e.big?'<b style="color:#d99a00">★</b>':''}${e.big?'<b>'+esc(evT(e))+'</b>':esc(evT(e))}${e.gid?`<div class="mute" style="font-size:11px">${esc(e.gl||'まとめて登録')}</div>`:''}</div>${e.gid?`<button class="btn ghost sm" data-a="evdelg" data-g="${e.gid}" title="まとめて登録した分を全部削除">全部削除</button>`:''}<button class="x" data-a="evcp" data-d="${d}" data-i="${i}" title="コピー・移動" style="font-size:15px">⧉</button><button class="x" data-a="evdel" data-d="${d}" data-i="${i}">✕</button></li>`).join(''):'<li class="empty">予定はありません</li>'}</ul>
@@ -1102,7 +1129,7 @@ function vWeek(){
   const ws=add(U.date,-((P(U.date).getDay()-WS()+7)%7)),days=[...Array(7)].map((_,k)=>add(ws,k)).filter(s=>UI().weekend||P(s).getDay()%6||isSchoolDay(s)),NP=periods();
   const wn=Math.floor((Math.round((P(ws)-P(FY_START))/864e5)+((P(FY_START).getDay()-WS()+7)%7))/7)+1;
   let h=`<div class="pghead"><div class="big" style="font-size:30px">第${wn}週${ABW().on?`<span style="font-size:16px;margin-left:6px">${isBWeek(ws)?'B週':'A週'}</span>`:''}</div><div class="ym">${P(ws).getFullYear()}年<br>${sd(ws)} 〜 ${sd(add(ws,6))}</div><div class="info"><button class="arrow" data-a="wmove" data-v="-7">‹</button> <button class="arrow" data-a="wmove" data-v="7">›</button></div></div>
-  <div class="spread wide"><div class="page" style="padding:0;overflow:hidden"><div style="overflow-x:auto"><table class="wg"><colgroup><col style="width:34px">${days.map(s=>`<col style="width:${P(s).getDay()%6||isSchoolDay(s)?'auto':'9%'}">`).join('')}</colgroup><tr><th></th>${days.map(s=>`<th class="${dayCls(s)} ${s===todayIso?'today':''}" data-a="goday" data-d="${s}">${sd(s)}${HOL[s]?`<div class="hn">${HOL[s]}</div>`:''}${isCut(s)?`<div class="hn" style="color:var(--mute)">午後カット</div>`:''}${(()=>{const x=(S.club.plan||{})[s];return x&&x.wd&&cpActive(x)?`<div class="hn" style="color:var(--mute)">🏀 ${t0(x.from||'')}${x.to?'–'+t0(x.to):''}${x.to?`<br>完全下校 ${t0(gekou(x.to))}`:''}</div>`:''})()}${visOf(s).length?`<div style="margin-top:2px">${visOf(s).map(visChip).join('')}</div>`:''}</th>`).join('')}</tr>`;
+  <div class="spread wide"><div class="page" style="padding:0;overflow:hidden"><div style="overflow-x:auto"><table class="wg"><colgroup><col style="width:34px">${days.map(s=>`<col style="width:${P(s).getDay()%6||isSchoolDay(s)?'auto':'9%'}">`).join('')}</colgroup><tr><th></th>${days.map(s=>`<th class="${dayCls(s)} ${s===todayIso?'today':''}" data-a="goday" data-d="${s}">${sd(s)}${stampsOf(s).length?`<div class="stps">${stampsOf(s).map(stampTag).join('')}</div>`:''}${HOL[s]?`<div class="hn">${HOL[s]}</div>`:''}${isCut(s)?`<div class="hn" style="color:var(--mute)">午後カット</div>`:''}${(()=>{const x=(S.club.plan||{})[s];return x&&x.wd&&cpActive(x)?`<div class="hn" style="color:var(--mute)">🏀 ${t0(x.from||'')}${x.to?'–'+t0(x.to):''}${x.to?`<br>完全下校 ${t0(gekou(x.to))}`:''}</div>`:''})()}${visOf(s).length?`<div style="margin-top:2px">${visOf(s).map(visChip).join('')}</div>`:''}</th>`).join('')}</tr>`;
   h+=`<tr class="evr"><th>行事</th>${days.map(s=>{const m=md(s);if(!m)return '<td class="off">年度外</td>';const ev=m.ev[s]||[];return `<td data-a="goday" data-d="${s}" style="cursor:pointer">${ev.map(e=>`<div class="we" style="border-color:${CATS[e.cat]||'#888'}">${e.time?esc(e.time)+' ':''}${esc(evT(e))}</div>`).join('')||'<span class="mute">＋</span>'}</td>`}).join('')}</tr>`;
   h+=`<tr class="evr"><th style="font-size:10px">ToDo</th>${days.map(s=>{const it=S.todos.items.filter(t=>t.due===s&&!t.wk);return `<td>${it.map(t=>`<label class="wtd ${t.done?'dn':''}"><input type="checkbox" data-a="tdone" data-id="${t.id}" ${t.done?'checked':''}>${esc(t.text)}</label>`).join('')}</td>`}).join('')}</tr>`;
   for(let p=1;p<=NP;p++){const pt=ptime(p);h+=`<tr><th>${p}${pt.s?`<div style="font-size:9px;font-weight:400;color:var(--mute)">${pt.s}</div>`:''}</th>${days.map(s=>{const m=md(s);if(!isSchoolDay(s)){const b=m&&breakOf(s);return `<td class="off">${p===1&&b&&P(s).getDay()%6?esc(b.name):p===1&&m&&m.off[s]?'授業なし':''}</td>`}const v=(m.plan[s]||{})[p]||'';return `<td>${slotSel(s,p,'wsel')}<textarea class="wp" data-f="wplan" data-d="${s}" data-p="${p}" rows="2" placeholder="">${esc(v)}</textarea></td>`}).join('')}</tr>`}
@@ -1154,7 +1181,7 @@ function vSched(){
     for(let k=0;k<off;k++)h+='<div class="d blank"></div>';
     const m=S['m-'+U.ym],EM=window.innerWidth>=700?5:3;
     for(let dd=1;dd<=days;dd++){const s=U.ym+'-'+pad(dd),ev=m.ev[s]||[];
-      h+=`<div class="d ${dayCls(s)} ${s===todayIso?'today':''}" data-a="goday" data-d="${s}"><div class="num">${dd}</div>${HOL[s]?`<div class="hn">${HOL[s]}</div>`:''}${isCut(s)?`<div class="hn" style="color:var(--mute)">午後カット</div>`:''}${testStop(s)?`<div class="hn" style="color:var(--mute)">部活休</div>`:''}${ev.slice(0,EM).map(e=>`<div class="e ${e.big?'big':''}" style="border-color:${CATS[e.cat]||'#888'}">${e.big?'★':''}${esc(evT(e))}</div>`).join('')}${ev.length>EM?`<div class="mute" style="font-size:10px">+${ev.length-EM}</div>`:''}${m.memo[s]?'<div class="mute" style="font-size:10px">📝</div>':''}</div>`}
+      h+=`<div class="d ${dayCls(s)} ${s===todayIso?'today':''}" data-a="goday" data-d="${s}"><div class="num">${dd}</div>${stampsOf(s).length?`<div class="stps">${stampsOf(s).map(stampTag).join('')}</div>`:''}${HOL[s]?`<div class="hn">${HOL[s]}</div>`:''}${isCut(s)?`<div class="hn" style="color:var(--mute)">午後カット</div>`:''}${testStop(s)?`<div class="hn" style="color:var(--mute)">部活休</div>`:''}${ev.slice(0,EM).map(e=>`<div class="e ${e.big?'big':''}" style="border-color:${CATS[e.cat]||'#888'}">${e.big?'★':''}${esc(evT(e))}</div>`).join('')}${ev.length>EM?`<div class="mute" style="font-size:10px">+${ev.length-EM}</div>`:''}${m.memo[s]?'<div class="mute" style="font-size:10px">📝</div>':''}</div>`}
     const mt=S.todos.items.filter(t=>t.due&&t.due.startsWith(U.ym)),evl=Object.keys(m.ev).filter(x=>(m.ev[x]||[]).length).sort();
     h+=`</div></div><div class="page"><h4>今月の目標</h4><textarea class="lined" data-f="mgoal" rows="3" style="min-height:84px">${esc(m.mgoal||'')}</textarea>
     <h4>今月のふりかえり</h4>${monthStats(U.ym)}<textarea class="lined" data-f="mrev" rows="3" style="min-height:84px" placeholder="できたこと／来月へ持ちこすこと">${esc(m.mrev||'')}</textarea>
@@ -1166,7 +1193,7 @@ function vSched(){
     h+=`<div class="pghead"><div class="big">${mo}</div><div class="ym">${y}<br>月間リスト</div><div class="info"><button class="arrow" data-a="mmove" data-v="-1" ${i<=0?'disabled':''}>‹</button> <button class="arrow" data-a="mmove" data-v="1" ${i>=11?'disabled':''}>›</button></div></div><div class="page mlist">`;
     for(let dd=1;dd<=n;dd++){const s=U.ym+'-'+pad(dd),dw=P(s).getDay(),ev=m.ev[s]||[],td=S.todos.items.filter(t=>t.due===s),cp=(S.club.plan||{})[s],sc=isSchoolDay(s),bk=breakOf(s);
       if(dw===WS()&&dd>1)h+=`<div class="mlw"></div>`;
-      h+=`<div class="mlr ${dayCls(s)} ${s===todayIso?'today':''} ${sc?'':'off'}"><div class="mld" data-a="goday" data-d="${s}"><b>${dd}</b><span>${WD[dw]}</span></div><div class="mle">${HOL[s]?`<span class="mlh">${HOL[s]}</span>`:''}${!sc&&bk&&dw%6?`<span class="mlh">${esc(bk.name)}</span>`:''}${isCut(s)?`<span class="mlh">午後カット</span>`:''}${ev.map(e=>`<span class="we" style="border-color:${CATS[e.cat]||'#888'}" data-a="goday" data-d="${s}">${e.big?'★':''}${e.time?esc(e.time)+' ':''}${esc(evT(e))}</span>`).join('')}${cp&&cpActive(cp)?`<span class="mlc">🏀 ${esc(cp.title||'部活')} ${t0(cp.from||'')}${cp.to?'–'+t0(cp.to):''}</span>`:''}${td.map(t=>`<label class="wtd ${t.done?'dn':''}"><input type="checkbox" data-a="tdone" data-id="${t.id}" ${t.done?'checked':''}>${esc(t.text)}</label>`).join('')}</div><textarea class="mlm" data-f="wmemo" data-d="${s}" rows="1" placeholder="メモ">${esc(m.memo[s]||'')}</textarea></div>`}
+      h+=`<div class="mlr ${dayCls(s)} ${s===todayIso?'today':''} ${sc?'':'off'}"><div class="mld" data-a="goday" data-d="${s}"><b>${dd}</b><span>${WD[dw]}</span></div><div class="mle">${stampsOf(s).map(stampTag).join('')}${HOL[s]?`<span class="mlh">${HOL[s]}</span>`:''}${!sc&&bk&&dw%6?`<span class="mlh">${esc(bk.name)}</span>`:''}${isCut(s)?`<span class="mlh">午後カット</span>`:''}${ev.map(e=>`<span class="we" style="border-color:${CATS[e.cat]||'#888'}" data-a="goday" data-d="${s}">${e.big?'★':''}${e.time?esc(e.time)+' ':''}${esc(evT(e))}</span>`).join('')}${cp&&cpActive(cp)?`<span class="mlc">🏀 ${esc(cp.title||'部活')} ${t0(cp.from||'')}${cp.to?'–'+t0(cp.to):''}</span>`:''}${td.map(t=>`<label class="wtd ${t.done?'dn':''}"><input type="checkbox" data-a="tdone" data-id="${t.id}" ${t.done?'checked':''}>${esc(t.text)}</label>`).join('')}</div><textarea class="mlm" data-f="wmemo" data-d="${s}" rows="1" placeholder="メモ">${esc(m.memo[s]||'')}</textarea></div>`}
     h+=`</div><div class="mute" style="margin-top:4px">1日1行の月間リストです。日付をタップでその日のページへ。メモは1日のページ・週の「日々の記録」と同じです。</div>`;
   }else if(U.sched==='cal'){
     h+=`<div class="pghead"><div class="big" style="font-size:34px">2027</div><div class="ym">年度 年間カレンダー<br>2027年4月 〜 2028年3月</div></div><div class="mini">`;
@@ -1321,7 +1348,7 @@ function vClass(){
     Object.values(m.att).forEach(day=>Object.entries(day).forEach(([no,c])=>{cnt[no]=cnt[no]||{};cnt[no][c]=(cnt[no][c]||0)+1}));
     const sum=ATT.map(([c,l])=>{const n=Object.values(a).filter(x=>x===c).length;return n?l+' '+n:''}).filter(Boolean).join('・');
     h+=`<div class="daynav"><button class="arrow" data-a="dmove" data-v="-1">‹</button><div class="t" style="font-size:17px">${jd(d)}</div><button class="arrow" data-a="dmove" data-v="1">›</button></div>
-    <div class="card"><h3>出欠　<span style="font-weight:400">${sum||'全員出席'}</span></h3><div class="attwrap">`;
+    <div class="card"><h3>出欠　<span style="font-weight:400">${sum||'全員出席'}</span></h3><div class="attwrap">`;h=h.replace('<div class="card"><h3>出欠　',absWatch()+'<div class="card"><h3>出欠　');
     st.forEach(s=>{const c=a[s.no]||'',k=cnt[s.no]||{};const sp0=spOf(s.no);if(sp0&&sp0.noatt){h+=`<div class="att"><span class="no">${esc(s.no)}</span><span class="nm">${esc(s.name)}${spB(s.no)}</span><span class="mute" style="font-size:12px">出欠は支援学級で記録</span></div>`;return}h+=`<div class="att"><span class="no">${esc(s.no)}</span><span class="nm">${esc(s.name)}${spB(s.no)}</span><span class="bs">${ATT.map(([x])=>`<button data-a="att" data-no="${esc(s.no)}" data-c="${x}" class="${c===x?'on':''}">${x}</button>`).join('')}</span><span class="sm">${ATT.map(([x])=>k[x]?x+k[x]:'').join(' ')}</span></div>`});
     h+=`</div><div class="mute" style="margin-top:6px">右端は${+d.slice(5,7)}月の累計です${Object.values(S.students.sp||{}).filter(x=>x.t).length?`　「支」は支援学級在籍（${Object.values(S.students.sp).filter(x=>x.t).length}人）`:''}</div></div>`;
     return h;
@@ -1932,20 +1959,20 @@ const setHL=c=>{HLC=c;try{localStorage.setItem('teacher-techo-hl',c)}catch(e){}}
 const INK={id:null,d:null,undo:[],redo:[],tool:'pen',c:INKCOL[0],w:3,penOnly:true,cur:null,saveT:null,dirty:false};
 const inkLS=id=>'teacher-techo-ink-'+id;
 async function openInk(id,title){
-  const box=document.getElementById('ink');INK.id=id;INK.undo=[];INK.redo=[];INK.d={bg:'line',s:[]};
+  const box=document.getElementById('ink');INK.id=id;INK.undo=[];INK.redo=[];INK.d={bg:/^(ban|ub)-/.test(id)?'bb':'line',s:[]};
   box.innerHTML=`<div class="itb"><button data-ik="close" class="ib">✕ 閉じる</button><span class="it">${esc(title)}</span>
   <span class="ig">${INKCOL.map(c=>`<button data-ik="col" data-v="${c}" class="sw" title="${INKN[c]}" style="background:${c}"></button>`).join('')}<label class="sw swc" title="好きな色"><input type="color" data-ik="cc" value="#1e2226"></label></span>
   <span class="ig"><button data-ik="w" data-v="2" class="ib">細</button><button data-ik="w" data-v="3" class="ib">中</button><button data-ik="w" data-v="6" class="ib">太</button></span>
   <span class="ig"><button data-ik="tool" data-v="pen" class="ib">✎ ペン</button><button data-ik="tool" data-v="hl" class="ib">▮ マーカー</button><button data-ik="tool" data-v="er" class="ib">⌫ 消しゴム</button></span>
   <span class="ig hlg">${HLCOL.map(([c,n])=>`<button data-ik="hc" data-v="${c}" class="hsw" title="マーカー ${n}" style="background:${c}"></button>`).join('')}</span>
   <span class="ig"><button data-ik="undo" class="ib">↶</button><button data-ik="redo" class="ib">↷</button></span>
-  <span class="ig"><select data-ik="bg" class="ib"><option value="line">罫線</option><option value="grid">方眼</option><option value="none">無地</option><option value="tt">時間割</option></select><button data-ik="pen" class="ib"></button><button data-ik="clear" class="ib">全消去</button><button data-ik="ocr" class="ib">🔤 文字にする</button></span><span class="ist" id="ist"></span></div>
+  <span class="ig"><select data-ik="bg" class="ib"><option value="line">罫線</option><option value="grid">方眼</option><option value="none">無地</option><option value="tt">時間割</option><option value="bb">黒板</option></select><button data-ik="pen" class="ib"></button><button data-ik="clear" class="ib">全消去</button><button data-ik="ocr" class="ib">🔤 文字にする</button></span><span class="ist" id="ist"></span></div>
   <div class="iscroll"><div class="ipage"><canvas id="cv"></canvas></div></div>`;
   box.classList.add('on');document.body.style.overflow='hidden';
   let data=null;
   try{if(db&&loaded){const sn=await ref('ink-'+id).get();if(sn.exists)data=clone(sn.data())}}catch(e){}
   if(!data)try{data=JSON.parse(localStorage.getItem(inkLS(id))||'null')}catch(e){}
-  if(data&&INK.id===id)INK.d=Object.assign({bg:'line',s:[]},data);
+  if(data&&INK.id===id)INK.d=Object.assign({bg:/^(ban|ub)-/.test(id)?'bb':'line',s:[]},data);
   box.querySelector('[data-ik=bg]').value=INK.d.bg;inkUI();inkSize();
 }
 function inkUI(){const b=document.getElementById('ink');b.querySelectorAll('[data-ik=hc]').forEach(x=>x.classList.toggle('on',x.dataset.v===HLC&&INK.tool==='hl'));b.querySelectorAll('[data-ik=col]').forEach(x=>x.classList.toggle('on',x.dataset.v===INK.c&&INK.tool==='pen'));
@@ -1959,9 +1986,10 @@ function stab(cur,x,y){if(cur.sx==null){cur.sx=x;cur.sy=y}else{const a=PEN.k||.4
 function liveSeg(ctx,cur,x,y){if(cur.mx==null){cur.mx=cur.lx;cur.my=cur.ly}const nx=(cur.lx+x)/2,ny=(cur.ly+y)/2;ctx.beginPath();ctx.moveTo(cur.mx,cur.my);ctx.quadraticCurveTo(cur.lx,cur.ly,nx,ny);ctx.stroke();cur.mx=nx;cur.my=ny}
 function penSeen(){if(PEN.seen)return;PEN.seen=true;let ch=false;if(!INK.penOnly){INK.penOnly=true;ch=true}if(!OV.penOnly){OV.penOnly=true;ch=true}if(MP.finger){MP.finger=false;ch=true}if(ch){try{inkUI()}catch(e){}const fb=document.querySelector('[data-mp=finger]');if(fb){fb.classList.remove('on');fb.textContent='✋ 指でスクロール'}const cv=document.getElementById('hrcv');if(cv)cv.style.touchAction='pan-y';toast('✏️ Apple Pencilを使うので、ペンだけで書けるようにしました（指は画面を動かします）')}}
 function strokePath(ctx,p){ctx.beginPath();ctx.moveTo(p[0],p[1]);if(p.length<=2){ctx.lineTo(p[0]+.1,p[1]+.1)}else{for(let i=2;i<p.length-2;i+=2){const mx=(p[i]+p[i+2])/2,my=(p[i+1]+p[i+3])/2;ctx.quadraticCurveTo(p[i],p[i+1],mx,my)}ctx.lineTo(p[p.length-2],p[p.length-1])}ctx.stroke()}
-function setSt(ctx,s){ctx.strokeStyle=s.c;ctx.lineWidth=s.w;ctx.globalAlpha=s.a||1;ctx.lineCap='round';ctx.lineJoin='round';ctx.globalCompositeOperation=s.a&&s.a<1?'multiply':'source-over'}
-function inkDraw(){const cv=document.getElementById('cv');if(!cv)return;const ctx=cv.getContext('2d'),k=cv.width/PW;ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.fillStyle='#fffdf8';ctx.fillRect(0,0,cv.width,cv.height);ctx.setTransform(k,0,0,k,0,0);
-  const bg=INK.d.bg;ctx.strokeStyle='#d9e2ec';ctx.lineWidth=1;
+function chalk(c){if(INK.d.bg!=='bb'||!/^#[0-9a-f]{6}$/i.test(c||''))return c;const n=parseInt(c.slice(1),16),l=(0.3*(n>>16)+0.59*((n>>8)&255)+0.11*(n&255))/255;return l<.35?'#f4f4ee':c}
+function setSt(ctx,s){ctx.strokeStyle=chalk(s.c);ctx.lineWidth=s.w;ctx.globalAlpha=s.a||1;ctx.lineCap='round';ctx.lineJoin='round';ctx.globalCompositeOperation=s.a&&s.a<1?'multiply':'source-over'}
+function inkDraw(){const cv=document.getElementById('cv');if(!cv)return;const ctx=cv.getContext('2d'),k=cv.width/PW;ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.fillStyle=INK.d.bg==='bb'?'#24513a':'#fffdf8';ctx.fillRect(0,0,cv.width,cv.height);ctx.setTransform(k,0,0,k,0,0);
+  const bg=INK.d.bg;if(bg==='bb'){ctx.strokeStyle='rgba(255,255,255,.12)';ctx.lineWidth=1;for(let x=PW/3;x<PW-10;x+=PW/3){ctx.beginPath();ctx.moveTo(x,30);ctx.lineTo(x,PH-30);ctx.stroke()}ctx.fillStyle='rgba(255,255,255,.35)';ctx.font='20px sans-serif';ctx.fillText('黒板',24,34)}ctx.strokeStyle='#d9e2ec';ctx.lineWidth=1;
   if(bg==='line')for(let y=70;y<PH;y+=40){ctx.beginPath();ctx.moveTo(40,y);ctx.lineTo(PW-40,y);ctx.stroke()}
   if(bg==='grid'){for(let y=40;y<PH;y+=25){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(PW,y);ctx.stroke()}for(let x=25;x<PW;x+=25){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,PH);ctx.stroke()}}
   if(bg==='tt'){const n=periods(),top=110,h=(PH-top-160)/n;ctx.fillStyle='#6b7078';ctx.font='22px sans-serif';['月','火','水','木','金'].forEach((d,i)=>ctx.fillText(d,90+i*178+78,90));
@@ -2728,6 +2756,8 @@ document.addEventListener('click',e=>{
     case 'lsclear':{lsOf(el.dataset.c).map={};touch('lessons');break}
     case 'lscls':U.lscls=el.dataset.c;break;
     case 'dtpnav':{const M={cal:[U.lastCal||'day'],lplan:['lesson','lsub','plan'],meet:['biz','bsub','meet'],biz:['biz','bsub',['meet','note'].includes(U.bsub)?'todo':(U.bsub||'todo')],note:['biz','bsub','note'],roster:['lesson','lsub','ckr'],seat:['lesson','lsub','lseat'],rec:['class','csub','shoken'],class:['class','csub',['shoken'].includes(U.csub)?'att':(U.csub||'att')],appx:['appx']}[v];if(!M)return;U.tab=M[0];if(M[1])U[M[1]]=M[2];if(v==='lplan')U.unit=null;try{history.replaceState(null,'','#'+U.tab)}catch(e){}window.scrollTo(0,0);break}
+    case 'stpbox':U.stp=!U.stp;break;
+    case 'stptog':{const d=el.dataset.d,m=md(d);if(!m)return;m.stamp=m.stamp||{};const a=m.stamp[d]||[],i=a.indexOf(v);if(i>=0)a.splice(i,1);else a.push(v);if(a.length)m.stamp[d]=a;else delete m.stamp[d];touch(mk(d));break}
     case 'ckopen':U.ckOpen=el.dataset.id;break;
     case 'ckcell':{const k=(S.lessons.ck||[]).find(x=>x.id===el.dataset.id);if(!k)return;const no=el.dataset.no,c=el.dataset.c,M=['','◎','○','△','✕'],r=k.v[no]||(k.v[no]={}),nx=M[(M.indexOf(r[c]||'')+1)%M.length];if(nx)r[c]=nx;else delete r[c];if(!Object.keys(r).length)delete k.v[no];touch('lessons');break}
     case 'ckcdel':{const k=(S.lessons.ck||[]).find(x=>x.id===el.dataset.id);if(!k)return;const i=k.cols.findIndex(c=>c.id===el.dataset.c);if(i>=0)removeWithUndo(k.cols,i,'lessons','列「'+k.cols[i].t+'」');return}
