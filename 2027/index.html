@@ -639,6 +639,30 @@ html.dark .hpad,html.dark .hpad canvas{filter:none}
 .dfold>summary{cursor:pointer;color:var(--acc);font-weight:700;font-size:14px;padding:4px 0;list-style:none}.dfold>summary::-webkit-details-marker{display:none}.dfold>summary::before{content:'▸ ';}.dfold[open]>summary::before{content:'▾ ';}details.card.dfold>.card{box-shadow:none;border:none;padding:8px 0 0;margin:0;border-top:1px dashed var(--line);border-radius:0}
 .ttbig h3{font-size:17px}.ttbig .period{grid-template-columns:46px 150px 1fr auto;gap:8px;padding:9px 0}.ttbig .period .n{font-size:26px}.ttbig .period .n small{font-size:11px;margin-top:2px}.ttbig select.psel{font-size:19px;padding:8px 2px}.ttbig .period input{font-size:17px;padding:10px 10px}.ttbig .pbt .btn{padding:7px 9px;font-size:14px}@media (max-width:560px){.ttbig .period{grid-template-columns:40px 112px 1fr auto}.ttbig select.psel{font-size:17px}}
 .period.lunch{background:rgba(224,161,0,.09);border-radius:8px}.ttbig .period.lunch{padding:8px 4px}
+/* ===== iPad Air（縦820px・横1180px）で見やすく ===== */
+@media (min-width:800px) and (max-width:1199px){
+  body{font-size:16.5px}
+  main{max-width:none!important}
+  .seg{max-width:none}
+  .seg button{font-size:15.5px;padding:9px 12px}
+  .card h3{font-size:16.5px}
+  table.wg{font-size:14px}table.wg .wc{font-size:13.5px}table.wg textarea.wp{font-size:14px}
+  table.wg th{font-size:14px}table.wg select.wsel{font-size:14px!important}
+  .cal .d{font-size:13px}.cal .d .num{font-size:17px}.cal .d .hn{font-size:12px}
+  #ovfab{right:14px!important;bottom:calc(20px + env(safe-area-inset-bottom))!important;width:50px;height:50px}
+  #fusfab{right:16px!important;bottom:calc(80px + env(safe-area-inset-bottom))!important}
+  html.tabtop main{padding:calc(20px + 56px) 76px 96px 22px!important}
+  html.tabtop header{padding:12px 22px!important}
+  html.tabtop nav{gap:6px;padding:0 22px}
+  html.tabtop nav button{flex:1 1 0;min-width:0!important;max-width:150px;font-size:17px!important;padding:11px 4px 13px!important;letter-spacing:.1em;justify-content:center;text-align:center}
+  html.tabtop nav button.on{padding-top:19px!important;min-width:0!important}
+  html:not(.tabtop) main{max-width:none!important}
+}
+/* 横向き：週の表を広く */
+@media (min-width:1000px) and (max-width:1199px){
+  .spread.wide{grid-template-columns:2.4fr 1fr}
+  .cols{grid-template-columns:1.1fr 1fr}
+}
 </style>
 </head>
 <body>
