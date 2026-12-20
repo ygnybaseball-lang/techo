@@ -2257,8 +2257,8 @@ async function ovAttach(){const k=ovKey(),fab=document.getElementById('ovfab');
     if(!OV.cache[k]){let data=null;try{if(db&&loaded){const sn=await ref('ink-'+k).get();if(sn.exists)data=clone(sn.data())}}catch(e){}
       if(!data)try{data=JSON.parse(localStorage.getItem(inkLS(k))||'null')}catch(e){}
       OV.cache[k]=Object.assign({s:[]},data||{});if(OV.id===k){OV.d=OV.cache[k];ovDraw()}}}
-  requestAnimationFrame(ovSize);fab.classList.toggle('on',OV.on);fab.textContent=OV.on?'✓':'✍';fab.classList.toggle('has',!!(OV.d.s&&OV.d.s.length))}
-function ovSize(){const c=document.getElementById('ov'),app=document.getElementById('app');if(!c)return;const w=app.offsetWidth,h=Math.max(app.scrollHeight,app.offsetHeight),dpr=window.devicePixelRatio||1;
+  ovInert();requestAnimationFrame(ovSize);fab.classList.toggle('on',OV.on);fab.textContent=OV.on?'✓':'✍';fab.classList.toggle('has',!!(OV.d.s&&OV.d.s.length))}
+function ovSize(){const c=document.getElementById('ov'),app=document.getElementById('app');if(!c)return;const w=app.offsetWidth,h=Math.max(app.scrollHeight,app.offsetHeight),dpr=Math.max(.5,Math.min(window.devicePixelRatio||1,Math.sqrt(8e6/Math.max(1,w*h))));
   c.style.left=app.offsetLeft+'px';c.style.top=app.offsetTop+'px';c.style.width=w+'px';c.style.height=h+'px';c.width=Math.round(w*dpr);c.height=Math.round(h*dpr);
   c.style.pointerEvents=OV.on?'auto':'none';c.style.touchAction='none';c.classList.toggle('active',OV.on);ovDraw()}
 function ovDraw(){const c=document.getElementById('ov');if(!c)return;const ctx=c.getContext('2d'),k=c.width/1000;ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,c.width,c.height);ctx.setTransform(k,0,0,k,0,0);(OV.d.s||[]).forEach(s=>{setSt(ctx,s);strokePath(ctx,s.p)});ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over'}
@@ -2283,7 +2283,8 @@ function ovTB(){const t=document.getElementById('ovtb');if(!OV.on){t.classList.r
   <span class="ig">${[[1.5,'細'],[2.5,'中'],[4.5,'太']].map(([v,l])=>`<button data-ov="w" data-v="${v}" class="ib ${OV.w===v?'on':''}">${l}</button>`).join('')}</span>
   <span class="ig hlg">${HLCOL.map(([c,n])=>`<button data-ov="hc" data-v="${c}" class="hsw ${OV.tool==='hl'&&HLC===c?'on':''}" title="マーカー ${n}" style="background:${c}"></button>`).join('')}</span><span class="ig"><button data-ov="tool" data-v="hl" class="ib ${OV.tool==='hl'?'on':''}" style="${OV.tool==='hl'?'':'border-bottom:4px solid '+HLC}">▮</button><button data-ov="tool" data-v="er" class="ib ${OV.tool==='er'?'on':''}">⌫</button><button data-ov="undo" class="ib">↶</button><button data-ov="redo" class="ib">↷</button></span>
   <span class="ig"><button data-ov="pen" class="ib ${OV.penOnly?'':'on'}">${OV.penOnly?'✋ 指でスクロール':'☝ 指でも書く'}</button><button data-ov="clear" class="ib">全消去</button><button data-ov="done" class="ib on">完了</button></span>`;t.classList.add('on')}
-function ovToggle(v){OV.on=v===undefined?!OV.on:v;if(!OV.on){ovFlush();if(pendRender){pendRender=false;setTimeout(render,0)}}ovTB();const c=document.getElementById('ov');if(c){c.style.pointerEvents=OV.on?'auto':'none';c.classList.toggle('active',OV.on)}const f=document.getElementById('ovfab');f.classList.toggle('on',OV.on);f.textContent=OV.on?'✓':'✍'}
+function ovInert(){const app=document.getElementById('app');if(!app)return;[...app.children].forEach(x=>{if(x.id==='ov')return;if(OV.on)x.setAttribute('inert','');else x.removeAttribute('inert')})}
+function ovToggle(v){OV.on=v===undefined?!OV.on:v;if(OV.on){const ae=document.activeElement;if(ae&&ae.blur&&ae!==document.body)ae.blur()}ovInert();if(!OV.on){ovFlush();if(pendRender){pendRender=false;setTimeout(render,0)}}ovTB();const c=document.getElementById('ov');if(c){c.style.pointerEvents=OV.on?'auto':'none';c.classList.toggle('active',OV.on)}const f=document.getElementById('ovfab');f.classList.toggle('on',OV.on);f.textContent=OV.on?'✓':'✍'}
 document.getElementById('ovfab').onclick=()=>ovToggle();
 document.getElementById('fusfab').onclick=()=>{if(U.tab==='cover'){U.tab='day';render()}fusAdd(fusPage())};
 document.getElementById('ovtb').addEventListener('click',e=>{const el=e.target.closest('[data-ov]');if(!el)return;const k=el.dataset.ov;
