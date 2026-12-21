@@ -804,6 +804,42 @@ table.abct td b{font-size:18px;margin-right:5px}table.abct td small{color:var(--
 .shmat{margin:4px 0 6px 18px;font-size:13px}.mtd{margin-top:4px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}.dec{color:var(--acc)}
 .wrp{display:inline-block;margin-right:8px;font-size:13px}.wkn td{vertical-align:top}.wknoff td{background:rgba(0,0,0,.03)}
 #cpyfab{position:fixed;z-index:9999;display:none;padding:4px 10px;font-size:13px;border-radius:14px;border:1px solid var(--acc);background:var(--card,#fff);color:var(--acc);box-shadow:0 2px 6px rgba(0,0,0,.18);cursor:pointer}
+/* ===== 紙の手帳（paper） ===== */
+html.paper{--bg:#e8dfcc;--card:#fbf7ee;--ink:#2b2520;--mute:#6b6155;--line:#d6c9b0;--acc:#2f4a6d;--onacc:#fff;--accs:#ece3d0;--tabc:#5a4a3a}
+html.paper body{background:#e8dfcc!important;background-image:radial-gradient(rgba(120,90,50,.05) 1px,transparent 1px)!important;background-size:6px 6px!important}
+html.paper header{background:#4a3527!important;border-bottom:3px solid #a8814f!important;box-shadow:0 2px 6px -3px rgba(0,0,0,.4)}
+html.paper header h1,html.paper header h1 span:not(.badge){color:#f3e9d6!important;font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;letter-spacing:.06em}
+html.paper header .st{color:#d9c8aa!important}html.paper header button:not(.btn){color:#f3e9d6!important}
+html.paper header .btn:not(.ghost){background:#a8814f!important;border-color:#a8814f!important;color:#fff!important}
+html.paper .card,html.paper .page,html.paper .spread>.page{background:#fbf7ee!important;border:1px solid #cdbd9f!important;box-shadow:0 1px 0 #fff inset,0 2px 4px -3px rgba(90,60,30,.35)!important}
+html.paper .card h3{background:#f1e8d6!important;color:#3d3024!important;border-bottom:1px solid #d6c7aa!important;font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;font-weight:600;letter-spacing:.05em}
+html.paper .page h4{background:#f1e8d6!important;border-color:#d6c7aa!important;color:#3d3024!important;font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif}
+html.paper .pghead{border-bottom:2px solid #a8814f!important}
+html.paper .pghead .big,html.paper .pghead .ym,html.paper .pghead .wd{font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif}
+html.paper .pghead .big{color:#3d3024!important}
+html.paper .nowbar{background:#fbf7ee!important;border-color:#d6c7aa!important}
+html.paper .btn:not(.ghost){background:#2f4a6d!important;border-color:#2f4a6d!important;color:#fff!important}
+html.paper .btn.ghost{background:#fbf7ee!important;border-color:#c9b896!important;color:#4a3d30!important}
+html.paper .btn.ghost.has{background:#2f4a6d!important;color:#fff!important}
+html.paper input,html.paper select,html.paper textarea:not(.lined){background:#fffdf7!important;border-color:#d3c4a6!important;color:#2b2520}
+html.paper textarea.lined,html.paper .memo.lined{background-color:#fffdf7!important}
+html.paper .seg{background:#e7dcc6!important;border-color:#c9b896!important}
+html.paper .seg button{color:#5a4a3a!important;border-right-color:#d3c4a6!important}
+html.paper .seg button.on{background:#fbf7ee!important;color:#2b2520!important;box-shadow:inset 0 -2px 0 #a8814f!important}
+html.paper.tabtop nav{background:transparent!important;border:none!important}
+html.paper nav button{background:#e0d3b9!important;color:#5a4a3a!important;border-color:#c4b18d!important}
+html.paper nav button.on{background:#fbf7ee!important;color:#2b2520!important;box-shadow:inset 0 -3px 0 #a8814f!important}
+html.paper .pgl button{background:#e7dcc6!important;color:#5a4a3a!important;border-color:#c4b18d!important}
+html.paper .pgl button.on{background:#fbf7ee!important;color:#2b2520!important;box-shadow:inset 0 -2px 0 #a8814f!important}
+html.paper table.wg th,html.paper table.wg td,html.paper table.dsch th,html.paper table.dsch td,html.paper table.ckt th,html.paper table.ckt td,html.paper table.ct th,html.paper table.ct td{border-color:#d3c4a6!important}
+html.paper table.wg th,html.paper .cal .h{background:#f1e8d6!important;color:#4a3d30!important}
+html.paper .cal .d{background:#fffdf7;border-color:#dccfb5!important}
+html.paper .period{border-bottom-color:#e0d4bd!important}
+html.paper .period.lunch{background:#f6edd9!important}
+html.paper .list li{border-bottom-color:#e3d8c3!important}
+html.paper .mute{color:#6b6155!important}
+html.paper #ovfab{background:#4a3527!important;color:#f3e9d6!important;box-shadow:0 0 0 2px #a8814f,0 4px 14px -4px rgba(0,0,0,.45)!important}
+html.paper .dfold>summary{color:#2f4a6d!important}
 /* ===== iPad Air（縦820px・横1180px）で見やすく ===== */
 @media (min-width:800px) and (max-width:1199px){
   body{font-size:16.5px}
@@ -860,6 +896,7 @@ const KEYS=Object.keys(DEF);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const S={};KEYS.forEach(k=>S[k]=clone(DEF[k]));
 const fill=(k,v)=>{const o=Object.assign(clone(DEF[k]),v||{});if(k==='settings'){o.ui=Object.assign(clone(DEF.settings.ui),(v&&v.ui)||{});o.ui.tabs=Object.assign(clone(DEF.settings.ui.tabs),((v&&v.ui)||{}).tabs||{})}return o};
+const DTP=k=>k==='dtp'||k==='paper';
 const UI=()=>S.settings.ui||DEF.settings.ui;
 const WS=()=>+UI().weekStart===0?0:1;
 const PT0={1:{s:'08:45',e:'09:35'},2:{s:'09:45',e:'10:35'},3:{s:'10:45',e:'11:35'},4:{s:'11:45',e:'12:35'},5:{s:'13:35',e:'14:25'},6:{s:'14:35',e:'15:25'}};
@@ -869,12 +906,12 @@ const lunch=()=>Object.assign({s:'12:35',e:'13:10'},S.settings.lunch||{});
 const lum=h=>{const n=parseInt(h.slice(1),16),r=(n>>16)/255,g=(n>>8&255)/255,b=(n&255)/255;return .2126*r+.7152*g+.0722*b};
 function setHH(){const h=document.querySelector('header');if(h)document.documentElement.style.setProperty('--hh',h.offsetHeight+'px')}
 window.addEventListener('resize',()=>setHH());
-function applySettings(){const u=UI(),de=document.documentElement;de.classList.toggle('tabtop',(u.tabpos||'top')==='top'||u.skin==='dtp');setTimeout(setHH,0);
+function applySettings(){const u=UI(),de=document.documentElement;de.classList.toggle('tabtop',(u.tabpos||'top')==='top'||DTP(u.skin));setTimeout(setHH,0);
   const hr=new Date().getHours(),dk=u.theme==='dark'||(u.theme==='night'&&(hr>=19||hr<6))||(u.theme==='auto'&&matchMedia('(prefers-color-scheme:dark)').matches);
   de.classList.toggle('dark',dk);de.classList.toggle('light',!dk&&u.theme!=='auto');
   if(u.accent){de.style.setProperty('--acc',u.accent);de.style.setProperty('--onacc',lum(u.accent)>.55?'#111':'#fff');de.style.setProperty('--accs',u.accent+'22')}else{de.style.removeProperty('--acc');de.style.removeProperty('--onacc');de.style.removeProperty('--accs')}
   if(dk&&!u.accent&&(u.skin||'std')!=='std'){de.style.removeProperty('--acc');const c0=getComputedStyle(de).getPropertyValue('--acc').trim();if(/^#[0-9a-f]{6}$/i.test(c0)&&lum(c0)<.5){const n=parseInt(c0.slice(1),16),mx=x=>Math.round(x+(255-x)*.45);const r=mx(n>>16),g=mx(n>>8&255),b=mx(n&255);de.style.setProperty('--acc','rgb('+r+','+g+','+b+')');de.style.setProperty('--onacc','#111')}}
-  de.style.setProperty('--z',u.font||1);if(u.skin==='telop')u.skin='std';de.dataset.skin=u.skin==='dtp'?'basic':(u.skin||'std');de.classList.toggle('dtp',u.skin==='dtp');de.style.setProperty('--ball',svgURI(BALL_SVG));de.style.setProperty('--glove',svgURI(GLOVE_SVG));de.style.setProperty('--steam',svgURI(STEAM_SVG));de.style.setProperty('--gls',svgURI(GLS_SVG));de.style.setProperty('--sign',svgURI(SIGN_SVG));de.style.setProperty('--burst',svgURI(BURST_SVG));de.style.setProperty('--chip',svgURI(CHIP_SVG));de.style.setProperty('--batt',svgURI(BATT_SVG));de.style.setProperty('--circ',svgURI(CIRC_SVG));de.style.setProperty('--car',svgURI(CAR_SVG));de.style.setProperty('--road',svgURI(ROAD_SVG));de.style.setProperty('--drop',svgURI(DROP_SVG));
+  de.style.setProperty('--z',u.font||1);if(u.skin==='telop')u.skin='std';de.dataset.skin=DTP(u.skin)?'basic':(u.skin||'std');de.classList.toggle('dtp',DTP(u.skin));de.classList.toggle('paper',u.skin==='paper');de.style.setProperty('--ball',svgURI(BALL_SVG));de.style.setProperty('--glove',svgURI(GLOVE_SVG));de.style.setProperty('--steam',svgURI(STEAM_SVG));de.style.setProperty('--gls',svgURI(GLS_SVG));de.style.setProperty('--sign',svgURI(SIGN_SVG));de.style.setProperty('--burst',svgURI(BURST_SVG));de.style.setProperty('--chip',svgURI(CHIP_SVG));de.style.setProperty('--batt',svgURI(BATT_SVG));de.style.setProperty('--circ',svgURI(CIRC_SVG));de.style.setProperty('--car',svgURI(CAR_SVG));de.style.setProperty('--road',svgURI(ROAD_SVG));de.style.setProperty('--drop',svgURI(DROP_SVG));
   const sc=S.settings;CATS=sc.cats&&sc.cats.length?Object.fromEntries(sc.cats.filter(c=>c.n).map(c=>[c.n,c.c])):CATS0;if(!CATS['プライベート'])CATS=Object.assign({},CATS,{'プライベート':'#e07a5f'});
   const sp=t=>String(t||'').split(/[,、，\n]+/).map(x=>x.trim()).filter(Boolean);
   TCATS=sp(sc.tcats).length?sp(sc.tcats):['学級','授業','部活','県英研','文化委員会','校務','その他'];
@@ -1068,7 +1105,7 @@ function render(){
 function render0(){
   applySettings();if(U._ds===undefined){U._ds=1;if(UI().dashStart&&U.tab==='day')U.dash='1'}const tv=UI().tabs||{};const VT=TABS.filter(([k])=>k==='day'||tv[k]!==0);if(U.tab!=='cover'&&!VT.some(t=>t[0]===U.tab))U.tab='day';
   if(U.tab==='day'||U.tab==='week'||U.tab==='month')U.lastCal=U.tab;
-  if(UI().skin==='dtp'&&window.innerWidth>=700){const cur=dtpCur();document.getElementById('nav').innerHTML=DTPN.map(([k,l])=>`<button data-a="dtpnav" data-v="${k}" class="${cur===k?'on':''}">${l}</button>`).join('')}else
+  if(DTP(UI().skin)&&window.innerWidth>=700){const cur=dtpCur();document.getElementById('nav').innerHTML=DTPN.map(([k,l])=>`<button data-a="dtpnav" data-v="${k}" class="${cur===k?'on':''}">${l}</button>`).join('')}else
   document.getElementById('nav').innerHTML=VT.map(([k,l,i])=>`<button data-a="tab" data-v="${k}" class="${U.tab===k?'on':''}" style="--tc:${tabColor(k)};--tt:${tabText(k)}"><b>${i}</b>${l}</button>`).join('');
   document.querySelector('main').style.setProperty('--tabc',tabColor(U.tab)||'var(--acc)');
   const v={cover:vCover,appx:vAppx,day:vDay,week:vWeek,month:vMonth,lesson:vLesson,class:vClass,biz:vBiz}[U.tab]();
@@ -1179,11 +1216,11 @@ function vCover(){const st=S.settings,du=(st.duties||[]).filter(x=>x.v),sk=UI().
   if(sk!=='std')return `<div class="cover"><div class="cv cv-${sk}"><div class="deco"></div><div class="sd">SCHOOL DIARY</div><div class="yr">2027</div><div class="ttl">教師手帳</div><div class="sd" style="margin-top:10px;letter-spacing:.2em">令和9年度　2027.4 — 2028.3</div>
   <div class="who">${esc(st.school||'学校名')}<br>${esc(st.name||'氏名')}${st.homeroom?'　'+esc(st.homeroom)+' 担任':''}</div>
   <button class="go" data-a="tab" data-v="${UI().start&&UI().start!=='cover'?UI().start:'day'}">手帳をひらく →</button></div></div>
-  <div class="row" style="justify-content:center;margin-top:12px"><span class="mute">テーマ</span>${[['std','標準'],['ball','ボールパーク'],['comic','コミック'],['sauna','ととのい'],['glasses','メガネ'],['basic','ベーシック'],['road','ロードトリップ'],['gadget','ガジェット'],['minimal','ミニマル'],['dtp','プランナー']].map(([v,l])=>`<button class="chip ${sk===v?'on':''}" data-a="skin" data-v="${v}">${l}</button>`).join('')}</div>`;
+  <div class="row" style="justify-content:center;margin-top:12px"><span class="mute">テーマ</span>${[['std','標準'],['ball','ボールパーク'],['comic','コミック'],['sauna','ととのい'],['glasses','メガネ'],['basic','ベーシック'],['road','ロードトリップ'],['gadget','ガジェット'],['minimal','ミニマル'],['dtp','プランナー'],['paper','紙の手帳']].map(([v,l])=>`<button class="chip ${sk===v?'on':''}" data-a="skin" data-v="${v}">${l}</button>`).join('')}</div>`;
   return `<div class="cover"><div class="cv" style="--cvc:${UI().cover||'#2b4a6b'}"><div class="band"></div><div class="sd">SCHOOL DIARY</div><div class="yr">2027</div><div class="ttl">教師手帳</div><div class="sd" style="margin-top:10px;letter-spacing:.2em">令和9年度　2027.4 — 2028.3</div>
   <div class="who">${esc(st.school||'学校名')}<br>${esc(st.name||'氏名')}${st.homeroom?'　'+esc(st.homeroom)+' 担任':''}${du.length?`<br><span style="font-size:12px;opacity:.8">${du.slice(0,3).map(x=>esc(x.v)).join('／')}</span>`:''}</div>
   <button class="go" data-a="tab" data-v="${UI().start&&UI().start!=='cover'?UI().start:'day'}">手帳をひらく →</button></div></div>
-  <div class="row" style="justify-content:center;margin-top:12px"><span class="mute">テーマ</span>${[['std','標準'],['ball','ボールパーク'],['comic','コミック'],['sauna','ととのい'],['glasses','メガネ'],['basic','ベーシック'],['road','ロードトリップ'],['gadget','ガジェット'],['minimal','ミニマル'],['dtp','プランナー']].map(([v,l])=>`<button class="chip ${sk===v?'on':''}" data-a="skin" data-v="${v}">${l}</button>`).join('')}<span class="mute" style="margin-left:10px">表紙の色</span>${['#2b4a6b','#6b2b2b','#2b5a40','#3a3a3a','#7a6240','#4a3b6b','#b07a8a'].map(c=>`<button data-a="ui" data-k="cover" data-v="${c}" style="width:26px;height:26px;border-radius:50%;border:2px solid ${UI().cover===c?'var(--ink)':'transparent'};background:${c};cursor:pointer"></button>`).join('')}</div>`}
+  <div class="row" style="justify-content:center;margin-top:12px"><span class="mute">テーマ</span>${[['std','標準'],['ball','ボールパーク'],['comic','コミック'],['sauna','ととのい'],['glasses','メガネ'],['basic','ベーシック'],['road','ロードトリップ'],['gadget','ガジェット'],['minimal','ミニマル'],['dtp','プランナー'],['paper','紙の手帳']].map(([v,l])=>`<button class="chip ${sk===v?'on':''}" data-a="skin" data-v="${v}">${l}</button>`).join('')}<span class="mute" style="margin-left:10px">表紙の色</span>${['#2b4a6b','#6b2b2b','#2b5a40','#3a3a3a','#7a6240','#4a3b6b','#b07a8a'].map(c=>`<button data-a="ui" data-k="cover" data-v="${c}" style="width:26px;height:26px;border-radius:50%;border:2px solid ${UI().cover===c?'var(--ink)':'transparent'};background:${c};cursor:pointer"></button>`).join('')}</div>`}
 function vAppx(){
   const sub=U.asub||'cohort';let h=seg('asub',sub,[['cohort','入学・卒業年'],['wareki','和暦・西暦'],['hours','授業時数'],['hol','祝日'],['memo','メモ']]);
   const wa=y=>y>=2019?'令和'+(y===2019?'元':y-2018):y>=1989?'平成'+(y===1989?'元':y-1988):'昭和'+(y-1925);
@@ -2812,7 +2849,7 @@ function openSettings(tab){
     ${H('テーマカラー')}<div class="row">${AC.map(([c,l])=>`<button class="chip ${u.accent===c?'on':''}" data-a="ui" data-k="accent" data-v="${c}">${c?`<span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:${c};vertical-align:-1px;margin-right:4px"></span>`:''}${l}</button>`).join('')}<label style="margin:0;display:flex;align-items:center;gap:4px">自由に<input type="color" data-f="ui" data-k="accent" value="${u.accent||'#2b5a8a'}" style="width:44px;height:32px;padding:2px"></label></div>
     ${H('プライベートの予定')}<div class="row"><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" data-a="hidepriv" ${u.hidePriv?'checked':''} style="width:auto">「🔒 予定あり」と表示して中身を隠す（人に画面を見せるとき）</label></div>
     ${H('タブの位置（iPad・パソコン）')}<div class="row">${[['top','上'],['right','右（手帳のインデックス風）']].map(([v,l])=>`<button class="chip ${(u.tabpos||'top')===v?'on':''}" data-a="ui" data-k="tabpos" data-v="${v}">${l}</button>`).join('')}</div>
-    ${H('デザインテーマ')}<div class="row">${[['std','標準（手帳）'],['ball','ボールパーク（オレンジ×黒）'],['comic','コミック（白黒×赤・黄）'],['sauna','ととのい（木×水風呂ブルー）'],['glasses','メガネ（白黒×べっこう）'],['basic','ベーシック（白×グレー×ネイビー）'],['road','ロードトリップ（地図×標識グリーン）'],['gadget','ガジェット（グラファイト×シアン×LED）'],['minimal','ミニマル（白×すりガラス）'],['dtp','プランナー（ティーチャーズプランナー風・白×グレーの線）']].map(([v,l])=>`<button class="chip ${(u.skin||'std')===v?'on':''}" data-a="skin" data-v="${v}">${l}</button>`).join('')}</div>
+    ${H('デザインテーマ')}<div class="row">${[['std','標準（手帳）'],['ball','ボールパーク（オレンジ×黒）'],['comic','コミック（白黒×赤・黄）'],['sauna','ととのい（木×水風呂ブルー）'],['glasses','メガネ（白黒×べっこう）'],['basic','ベーシック（白×グレー×ネイビー）'],['road','ロードトリップ（地図×標識グリーン）'],['gadget','ガジェット（グラファイト×シアン×LED）'],['minimal','ミニマル（白×すりガラス）'],['dtp','プランナー（ティーチャーズプランナー風・白×グレーの線）'],['paper','紙の手帳（クリーム色の紙×革の表紙・明朝の見出し）']].map(([v,l])=>`<button class="chip ${(u.skin||'std')===v?'on':''}" data-a="skin" data-v="${v}">${l}</button>`).join('')}</div>
     ${H('明るさ')}<div class="row">${[['auto','端末に合わせる'],['light','ライト'],['dark','ダーク'],['night','夜だけダーク（19時〜6時）']].map(([v,l])=>`<button class="chip ${u.theme===v?'on':''}" data-a="ui" data-k="theme" data-v="${v}">${l}</button>`).join('')}</div>
     ${H('週の始まり')}<div class="row">${[[1,'月曜'],[0,'日曜']].map(([v,l])=>`<button class="chip ${+u.weekStart===v?'on':''}" data-a="ui" data-k="weekStart" data-v="${v}">${l}</button>`).join('')}</div>
     ${H('週案の土日')}<div class="row">${[[1,'表示する'],[0,'表示しない']].map(([v,l])=>`<button class="chip ${+u.weekend===v?'on':''}" data-a="ui" data-k="weekend" data-v="${v}">${l}</button>`).join('')}<span class="mute">（授業日にした土曜は表示）</span></div>
