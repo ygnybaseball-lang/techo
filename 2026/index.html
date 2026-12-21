@@ -2820,6 +2820,7 @@ const TESTRE=/(中間|期末|定期|学年末|前期|後期).{0,4}テスト|定�
 let TSC=null,TSK='';
 function testStops(){const key=JSON.stringify([CR().testPre,S.club.tests])+MONTHS.map(ym=>Object.keys(S['m-'+ym].ev).length).join();if(TSC&&TSK===key)return TSC;
   const out={},pre=+CR().testPre||0;MONTHS.forEach(ym=>{const m=S['m-'+ym];Object.keys(m.ev).forEach(d=>{const e=(m.ev[d]||[]).find(x=>TESTRE.test(x.title||''));if(e){for(let k=pre;k>=0;k--){const z=add(d,-k);if(!out[z])out[z]=e.title.replace(/^.*?((中間|期末|定期|学年末|前期|後期).{0,4}テスト|定期考査).*$/,'$1')}}})});
+  Object.keys(out).forEach(z=>{if(isTestDay(z)&&testIdx(z)>=2)delete out[z]});
   (S.club.tests||[]).forEach(t=>{if(t.from&&t.to)for(let z=t.from;z<=t.to;z=add(z,1))out[z]=t.name||'テスト期間'});TSC=out;TSK=key;return out}
 const testStop=s=>testStops()[s]||'';
 const cutFrom=()=>+(CR().cutP||5);const WDN='日月火水木金土';
@@ -2833,7 +2834,7 @@ function cpDays(ym){const [y,mo]=ym.split('-').map(Number),nd=new Date(y,mo,0).g
     if(U.cpall||w===0||w===6||HOL[s]||!isSchoolDay(s)||(pl&&!pl.wd)||isCut(s)||(testStop(s)&&w!==+CR().rest))out.push(s)}return out}
 function cpText(ym){const pl=S.club.plan||{},ds=Object.keys(pl).filter(s=>s.startsWith(ym)&&pl[s].type).sort();
   return `【${+ym.slice(5)}月の部活動予定】\n`+ds.map(s=>{const x=pl[s];return `${sd(s)} ${x.type==='休み'?'休み':cpTitle(x)}`+(x.memo?`\n　${x.memo}`:'')}).join('\n')+(ds.length?'':'（予定なし）')}
-function wdOk(s){const w=P(s).getDay();return w>=1&&w<=5&&isSchoolDay(s)&&!HOL[s]&&!(CR().rest!==''&&w===+CR().rest)&&!isCut(s)&&!testStop(s)&&!isTestDay(s)}
+function wdOk(s){const w=P(s).getDay();return w>=1&&w<=5&&isSchoolDay(s)&&!HOL[s]&&!(CR().rest!==''&&w===+CR().rest)&&!isCut(s)&&!testStop(s)&&!(isTestDay(s)&&testIdx(s)<2)}
 const gekou=t=>{if(!t)return '';const m=tmin(t)+15;return pad(Math.floor(m/60))+':'+pad(m%60)};
 const MONT=['16:45','17:00','17:15','17:30','17:45','18:00','18:15','18:30'];
 function wdTime(s){const r=CR(),w=P(s).getDay(),t=(r.wdT||{})[w]||{},me=(r.monT||{})[s.slice(5,7)]||'';let to=me||t.t||'';if(me&&t.t&&t.t<me)to=t.t;return {f:t.f||'',t:to,off:t.off}}
