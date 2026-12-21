@@ -955,6 +955,17 @@ html.washi .card h3{border-left:4px solid var(--sea)!important}
 html.washi header h1 .badge{background:var(--sea)!important}
 html.ruled .card h3{border-bottom:2px solid #9db6d8!important}
 /* ===== iPad Air（縦820px・横1180px）で見やすく ===== */
+/* ===== 使いやすさの調整（iPad） ===== */
+@media (min-width:700px){
+  .seg{flex-wrap:wrap!important;overflow:visible!important}
+  .seg button{flex:1 0 auto!important}
+  header .hl{display:block;font-size:10px;line-height:1;margin-top:1px;font-weight:600;letter-spacing:0;opacity:.85}
+  header button[data-a=search],header button[data-a=locknow],header button[data-a=settings]{display:inline-flex;flex-direction:column;align-items:center;min-width:44px}
+  .cal .d .e{white-space:normal!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-all}
+  .list li>button.x,.list .x{min-width:36px;min-height:36px}
+}
+.hl{display:none}
+
 @media (min-width:800px) and (max-width:1199px){
   body{font-size:16.5px}
   main{max-width:none!important}
@@ -981,7 +992,7 @@ html.ruled .card h3{border-bottom:2px solid #9db6d8!important}
 </style>
 </head>
 <body>
-<header><h1 data-a="tab" data-v="cover" title="表紙">教師手帳 <span style="color:var(--acc)">2027</span><small style="font-size:10px;font-family:inherit;font-weight:700;color:var(--onacc);background:var(--warn);border-radius:8px;padding:1px 6px;margin-left:6px;vertical-align:middle;letter-spacing:0">オフライン版</small></h1><span class="st" id="st"></span><button data-a="quick" aria-label="かんたん入力" class="qbtn">＋<span> 入力</span></button><button data-a="search" aria-label="検索" style="font-size:17px">🔍</button><button data-a="locknow" aria-label="ロック" title="今すぐロック">🔒</button><button data-a="settings" aria-label="設定">⚙︎</button></header>
+<header><h1 data-a="tab" data-v="cover" title="表紙">教師手帳 <span style="color:var(--acc)">2027</span><small style="font-size:10px;font-family:inherit;font-weight:700;color:var(--onacc);background:var(--warn);border-radius:8px;padding:1px 6px;margin-left:6px;vertical-align:middle;letter-spacing:0">オフライン版</small></h1><span class="st" id="st"></span><button data-a="quick" aria-label="かんたん入力" class="qbtn">＋<span> 入力</span></button><button data-a="search" aria-label="検索" style="font-size:17px">🔍<small class="hl">検索</small></button><button data-a="locknow" aria-label="ロック" title="今すぐロック">🔒<small class="hl">ロック</small></button><button data-a="settings" aria-label="設定">⚙︎<small class="hl">設定</small></button></header>
 <div id="lock"><div class="lk"><div class="sd">SCHOOL DIARY 2027</div><div class="lt">教師手帳</div><div class="lm" id="lkmsg">暗証番号を入力してください</div><form id="lkf" autocomplete="on"><input class="vh" type="text" name="username" autocomplete="username" value="教師手帳" readonly tabindex="-1" aria-hidden="true"><input id="lkpin" name="password" type="password" inputmode="numeric" autocomplete="current-password" placeholder="暗証番号"><button class="btn">開く</button></form><div class="lkh">iPhone・iPadでは、入力欄をタップしたときに出る「パスワード」の候補からFace ID／Touch IDで入力できる場合があります</div></div></div>
 <main id="app"></main>
 <nav id="nav"></nav>
