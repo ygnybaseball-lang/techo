@@ -1193,7 +1193,7 @@ const BURST_SVG=`<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><
 const svgURI=x=>'url("data:image/svg+xml;utf8,'+encodeURIComponent(x)+'")';
 const TABS=[['day','1日','◉'],['week','週','▤'],['month','月','▦'],['lesson','授業','✎'],['class','学級','☺'],['biz','校務','☑'],['appx','付録','❖']];
 
-const DTPN=[['cal','カレンダー'],['lplan','授業計画'],['meet','会議・面談'],['biz','校務'],['ruled','ノート'],['roster','名簿'],['seat','座席表'],['rec','個人記録表'],['class','学級'],['appx','付録']];
+const DTPN=[['cal','カレンダー'],['lplan','授業計画'],['meet','会議・面談'],['biz','校務'],['note','ノート'],['roster','名簿'],['seat','座席表'],['rec','個人記録表'],['class','学級'],['appx','付録']];
 function dtpCur(){const t=U.tab;if(t==='day'||t==='week'||t==='month')return 'cal';if(t==='lesson')return U.lsub==='ckr'?'roster':U.lsub==='lseat'?'seat':'lplan';if(t==='biz')return U.bsub==='meet'?'meet':U.bsub==='note'?'note':'biz';if(t==='class')return U.csub==='shoken'?'rec':U.csub==='seat'?'seat':'class';return t}
 
 const STAMPS=[['重要','#d64545'],['至急','#d64545'],['職員会議','#c2410c'],['学年会議','#2f6fb3'],['出張','#b7791f'],['研修','#2f6fb3'],['締切','#7c4dbd'],['提出','#7c4dbd'],['テスト','#c2410c'],['行事','#2f8a5f'],['休み','#6b7280'],['確認','#6b7280']];
