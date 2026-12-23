@@ -2883,8 +2883,8 @@ function glanceCard(d){const m=md(d);if(!m)return '';const sd0=isSchoolDay(d)&&!
     tiles+=`<div class="gp${lab?'':' empty'}${st}" data-a="glgo" data-p="${p}" style="${col?`border-left:5px solid ${col};`:''}"><div class="pn"><b>${p}</b><span>${pt.s?t0(pt.s):''}</span></div><div class="pc" style="${col?'color:'+col:''}">${lab||'空き'}</div>${me?`<div class="pm">${esc(String(me).split('\n')[0])}</div>`:''}</div>`;n++}
   const ev=evs.length?`<div class="gev">${evs.map(e=>`<div><b>${e.time?t0(e.time):'終日'}</b><span>${esc(evT(e))}</span></div>`).join('')}</div>`:'';
   return `<div class="card glance" style="--gn:${Math.max(n,1)}"><div class="gh">${d===todayIso?'📌 今日':'📌 この日'}の時間割と予定${testP(d)?` <span class="tag" style="background:#c0392b">テスト</span>`:''}${isCut(d)?` <span class="tag" style="background:#7a6fb0">午後カット</span>`:''}</div>${N?`<div class="gtt">${tiles}</div>`:''}${ev}${shikiLine(d)}${clubLine(d)}</div>`}
-const SHIKI=/(始業|終業|修了|終了|卒業|入学|着任|離任)式/;
-const shikiOf=d=>{const m=md(d);return m?(m.ev[d]||[]).map(evT).filter(t=>SHIKI.test(t)&&!/練習|予行|リハ/.test(t)):[]};
+const SHIKI=/[^\s　・、，,（()）]*式(典)?/;
+const shikiOf=d=>{const m=md(d);return m?(m.ev[d]||[]).map(evT).filter(t=>SHIKI.test(t)&&!/練習|予行|リハ|方式|形式|公式|数式|様式|株式/.test(t)):[]};
 function shikiLine(d){const L=(t)=>`<div class="clubl" style="margin:4px 0 6px;padding:6px 10px;border-radius:6px;background:rgba(43,74,107,.1);font-size:15px">${t}</div>`;
   const a=shikiOf(d);if(a.length)return L('🧦 '+esc(a[0].match(SHIKI)[0])+'：靴下は白か黒');
   if(!isSchoolDay(d))return '';let x=add(d,1);for(let i=0;i<5&&md(x)&&!isSchoolDay(x);i++)x=add(x,1);const b=md(x)?shikiOf(x):[];
