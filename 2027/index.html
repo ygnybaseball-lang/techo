@@ -2910,6 +2910,8 @@ function glExtra(d){if(!isSchoolDay(d))return '';const L=[];const V=visOf(d);if(
   const A=aday().filter(x=>wOk(x,d)&&!/帰りの会/.test(x.n));if(A.length)L.push('<span class="mute">放課後</span> '+A.map(x=>esc(x.n)+(x.len?' '+x.len+'分':'')).join('・'));
   const me=S.todos.items.filter(t=>!t.done&&t.due&&t.due>=d&&t.due<=add(d,6)&&(S.todos.rules||[]).some(r=>r.freq==='monthend'&&r.text===t.text));
   if(me.length){const n=Math.round((P(me[0].due)-P(d))/864e5);L.push(`<span style="color:var(--sun);font-weight:700">📋 ${n?'あと'+n+'日':'今日まで'}</span> `+me.map(t=>esc(t.text.replace(/の(記入|作成)$/,''))).join('・'))}
+  (S.students.checks||[]).filter(c=>c.due&&c.due>=add(d,-14)&&c.due<=add(d,3)).sort((a,b)=>a.due<b.due?-1:1).forEach(c=>{const r=subCount(c).rest;if(!r.length)return;const ov=c.due<d,nos=r.map(x=>x.no);
+    L.push(`<span data-a="gochk2" data-id="${c.id}" style="cursor:pointer"><span style="color:${ov?'var(--sun)':'var(--warn)'};font-weight:700">📮 ${ov?'期限すぎ':c.due===d?'今日まで':sd(c.due)+'まで'}</span> ${esc(c.title)}${c.cls?'（'+esc(c.cls)+'）':''}：<b>未 ${nos.length}人</b> <span class="mute">${nos.slice(0,12).map(n=>esc(n)+'番').join('・')}${nos.length>12?' ほか':''}</span></span>`)});
   return L.length?`<div class="glx">${L.map(x=>`<div>${x}</div>`).join('')}</div>`:''}
 function glanceCard(d){const m=md(d);if(!m)return '';const sd0=isSchoolDay(d)&&!m.off[d],evs=(m.ev[d]||[]).filter(e=>!e.club),now=d===todayIso?tmin(nowHM()):null;
   if(!sd0&&!evs.length)return '';
@@ -3470,6 +3472,7 @@ document.addEventListener('click',e=>{
     case 'myimgdel':myPut(el.dataset.k,null).then(myImgApply).then(()=>{const b=document.getElementById('myimgbox');if(b)b.innerHTML=myImgRows();toast('画像を外しました')});return;
     case 'simple':{const u=UI();if(u.simple){S.settings.ui=Object.assign({},u,{simple:0,dayHide:u.dayHidePrev||{}});delete S.settings.ui.dayHidePrev;toast('元の表示にもどしました')}else{const h=Object.assign({},u.dayHide||{});SIMPLE_HIDE.forEach(k=>h[k]=1);h.glance=0;S.settings.ui=Object.assign({},u,{simple:1,dayHidePrev:u.dayHide||{},dayHide:h});toast('すっきり表示にしました。いちばん下の「出すものを選ぶ」で1つずつ戻せます')}touch('settings');applySettings();render();return}
     case 'cpprint':exportHtml('pdf',cpPrintHtml(v),'部活動予定_'+v,1100);return;
+    case 'gochk2':U.tab='class';U.csub='chk';U.openChk=el.dataset.id;U.subf='open';render();scrollTo(0,0);return;
     case 'goclub':U.cym=U.date.slice(0,7);U.tab='biz';U.bsub='club';render();scrollTo(0,0);return;
     case 'syncon':case 'syncnow':case 'syncoff':case 'synccode':syncAct(a);return;
     case 'bkfile':{S.settings.lastBackup=todayIso;touch('settings');const txt=JSON.stringify(S);saveFile('教師手帳_バックアップ_2027_'+todayIso.replace(/-/g,'')+'.json',txt).then(ok=>{if(!ok){const r=document.getElementById('restore');if(r)r.value=txt;toast('保存できないため、下の欄に表示しました。全選択してコピーしてください')}});return}
