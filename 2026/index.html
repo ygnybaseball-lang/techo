@@ -972,6 +972,7 @@ html body .glance .gp.lun{font-size:13px}html body .glance .gp.now{outline-width
 html body .glance .gtt{grid-template-columns:repeat(var(--gn,7),minmax(0,1fr))}
 html.simple textarea.memo{min-height:96px!important}html.simple .card{margin-bottom:10px}html.simple .card h3{font-size:15px}html.simple .glance{margin-bottom:12px}
 html body .glance .gp .pc.aki{font-size:clamp(15px,2.1vw,20px);color:var(--ink);font-weight:700}html body .glance .gp.empty:has(.aki){background:var(--accs)}input.aki::placeholder{font-size:14px}.period:has(.akib){grid-template-columns:46px 150px 1fr auto auto}html body .glance .gp.empty{cursor:pointer}html body .glance .gp.empty:not(:has(.aki)) .pc::after{content:'＋';margin-left:4px;color:var(--acc)}
+#qres mark{background:#ffe36b;color:inherit;padding:0 1px;border-radius:2px}
 html body .glance .glx{display:flex;flex-direction:column;gap:4px;margin-top:8px;font-size:15px}html body .glance .glx .vis{font-size:12px}
 /* ===== テーマ：パステル・ネイビー・ポップ ===== */
 html[data-skin=pastel]{--bg:#fbf1ee!important;--card:#fffdfc!important;--ink:#4a3b3f!important;--mute:#9a8489!important;--line:#f1dadd!important;--acc:#d9708a!important;--accs:#fde7ec!important;--onacc:#fff!important}
@@ -1547,7 +1548,8 @@ function vAbc(){const cl=classes(),c=cl.includes(U.abcls)?U.abcls:(cl.includes(U
   return h}
 function abcCopy(c){const cur=U.abcls;U.abcls=c;const div=document.createElement('div');div.innerHTML=vAbc();U.abcls=cur;const rows=[...div.querySelectorAll('table.abct tr')].map(tr=>[...tr.children].map(td=>{const b=td.querySelector('b');return b?b.textContent:td.textContent.trim()}).join('\t'));copyText(rows.join('\n'),'コピーしました。Excelに貼り付けられます')}
 // ---- 行事の準備チェックリスト ----
-const PREPT={'修学旅行':'60:しおり原稿の作成\n45:班・部屋割りの決定\n30:保護者説明会の資料\n21:しおりの印刷\n14:持ち物の連絡（学年通信）\n7:健康調査票の回収\n3:最終の打ち合わせ\n1:持ち物の最終確認\n-1:お礼状・ふりかえり',
+const PREPT={'1月の学校再開':'10:1月の行事予定を確認（学年通信・学級通信）\n7:配る物・集める物の確認（冬休みの宿題・提出書類）\n5:座席表・席替えの案（番号で）\n5:係・当番の見直し\n3:教室の掲示を入れかえる\n2:再開の日の動きの確認（式・学活・宿題回収）\n1:黒板メッセージ・教室の準備\n0:冬休みの宿題を回収（提出物チェックに登録）\n0:健康観察・冬休みの様子を聞く\n-1:宿題の未提出の番号を確認・声かけ\n-1:提出物の確認・返却',
+ '修学旅行':'60:しおり原稿の作成\n45:班・部屋割りの決定\n30:保護者説明会の資料\n21:しおりの印刷\n14:持ち物の連絡（学年通信）\n7:健康調査票の回収\n3:最終の打ち合わせ\n1:持ち物の最終確認\n-1:お礼状・ふりかえり',
  '体育祭':'30:種目と出場者の決定\n21:係分担の決定\n14:練習計画を配る\n7:用具の確認\n3:プログラムの印刷\n1:前日準備・テント\n-1:片付けとふりかえり',
  '文化祭（合唱・展示）':'45:クラスの出し物を決める\n30:練習計画\n14:展示物の下書き\n7:リハーサル\n3:会場準備の確認\n1:前日準備\n-1:片付けとふりかえり',
  '定期テスト':'21:出題範囲の連絡\n14:問題作成\n10:校正に回す\n6:印刷\n1:テスト計画表の確認\n-3:採点・返却\n-7:成績入力',
@@ -3102,9 +3104,16 @@ function doSearch(q){q=q.trim().toLowerCase();const out=[];const hit=t=>t&&Strin
   S.todos.items.forEach(t=>hit(t.text)&&out.push([t.due||'','ToDo',t.text,'todo']));
   S.meetings.items.forEach(x=>(hit(x.title)||hit(x.body))&&out.push([x.date,x.kind,x.title+(x.body?' — '+x.body:''),'meet']));
   S.club.items.forEach(x=>(hit(x.title)||hit(x.memo))&&out.push([x.date,'部活 '+x.type,x.title+(x.memo?' — '+x.memo:''),'club']));
-  (S.students.checks||[]).forEach(c=>hit(c.title)&&out.push([c.date,'チェック',c.title,'chk']));}
+  (S.students.checks||[]).forEach(c=>hit(c.title)&&out.push([c.due||c.date,'提出物',c.title,'chk']));
+  MONTHS.forEach(ym=>{const m=S['m-'+ym];[['shr','朝のHR'],['ehr','帰りの会']].forEach(([k,l])=>Object.entries(m[k]||{}).forEach(([d,t])=>hit(t)&&out.push([d,l,t,'day'])));Object.entries(m.vism||{}).forEach(([d,o])=>Object.entries(o||{}).forEach(([n,t])=>hit(t)&&out.push([d,n,t,'day'])))});
+  Object.entries(S.club.plan||{}).forEach(([d,x])=>(hit(x.type)||hit(x.title)||hit(x.place)||hit(x.memo)||hit(x.meet))&&out.push([d,'部活',cpTitle(x)+(x.memo?' — '+x.memo:''),'day']));
+  ((S.fusen&&S.fusen.items)||[]).forEach(x=>hit(x.t)&&out.push([x.pg&&x.pg.startsWith('d:')?x.pg.slice(2):'','付箋',x.t,x.pg&&x.pg.startsWith('d:')?'day':'fusen']));
+  ((S.notes&&S.notes.items)||[]).forEach(x=>hit(x.title)&&out.push([x.date||'','ノート',x.title,'notes']));}
+  const kinds=[...new Set(out.map(r=>/限$/.test(r[1])?'授業メモ':/^授業 /.test(r[1])?'授業記録':/^部活/.test(r[1])?'部活':r[1]))];const kOf=r=>/限$/.test(r[1])?'授業メモ':/^授業 /.test(r[1])?'授業記録':/^部活/.test(r[1])?'部活':r[1];
+  const QK=U.qk&&kinds.includes(U.qk)?U.qk:'';const shown=QK?out.filter(r=>kOf(r)===QK):out;
+  const hl=t=>{const x=esc(String(t).slice(0,120)),qq=esc(q);if(!qq)return x;const i=x.toLowerCase().indexOf(qq.toLowerCase());return i<0?x:x.slice(0,i)+'<mark>'+x.slice(i,i+qq.length)+'</mark>'+x.slice(i+qq.length)};
   out.sort((a,b)=>a[0]<b[0]?1:-1);
-  document.getElementById('qres').innerHTML=!q?'<div class="mute">行事・日誌・授業メモ・授業記録・生徒の記録・ToDo・会議メモ・部活をまとめて探します</div>':out.length?`<div class="mute">${out.length}件</div><ul class="list">${out.slice(0,100).map(r=>`<li data-a="goto" data-d="${r[0]}" data-to="${esc(r[3])}" style="cursor:pointer"><span class="mute" style="width:62px;flex:none">${r[0]?sd(r[0]):'—'}</span><div class="main"><b style="font-size:13px">${esc(r[1])}</b> ${esc(String(r[2]).slice(0,80))}</div></li>`).join('')}</ul>`:'<div class="empty">見つかりませんでした</div>'}
+  document.getElementById('qres').innerHTML=!q?'<div class="mute">行事・日誌・授業メモ（空きコマも）・朝のHR／帰りの会・授業記録・生徒の記録・提出物・ToDo・会議メモ・部活・付箋・ノートをまとめて探します</div>':out.length?`<div class="mute">${out.length}件${out.length>100?'（新しい順に100件まで）':''}</div>${kinds.length>1?`<div class="chips" style="margin:6px 0">${[['','すべて'],...kinds.map(k=>[k,k+' '+out.filter(r=>kOf(r)===k).length])].map(([k,l])=>`<button class="chip ${QK===k?'on':''}" data-a="qk" data-v="${esc(k)}">${esc(l)}</button>`).join('')}</div>`:''}<ul class="list">${shown.slice(0,100).map(r=>`<li data-a="goto" data-d="${r[0]}" data-to="${esc(r[3])}" style="cursor:pointer"><span class="mute" style="width:62px;flex:none">${r[0]?sd(r[0]):'—'}</span><div class="main"><b style="font-size:13px">${esc(r[1])}</b> ${hl(r[2])}</div></li>`).join('')}</ul>`:'<div class="empty">見つかりませんでした</div>'}
 
 // --- 設定 ---
 function openSettings(tab){
@@ -3484,6 +3493,7 @@ document.addEventListener('click',e=>{
     case 'gochk2':U.tab='class';U.csub='chk';U.openChk=el.dataset.id;U.subf='open';render();scrollTo(0,0);return;
     case 'akipick':akiSheet(el.dataset.d,+el.dataset.p);return;
     case 'akiset':{const d0=el.dataset.d,p0=el.dataset.p,m=md(d0);let x=el.dataset.v;if(x==='__tx')x=((document.getElementById('akitx')||{}).value||'').trim();m.plan[d0]=m.plan[d0]||{};if(x)m.plan[d0][p0]=x;else delete m.plan[d0][p0];touch(mk(d0));document.getElementById('modal').classList.remove('on');render();toast(x?p0+'限：'+x:p0+'限の予定を消しました');return}
+    case 'qk':U.qk=v;doSearch((document.getElementById('q')||{}).value||'');return;
     case 'goclub':U.cym=U.date.slice(0,7);U.tab='biz';U.bsub='club';render();scrollTo(0,0);return;
     case 'syncon':case 'syncnow':case 'syncoff':case 'synccode':syncAct(a);return;
     case 'bkfile':{S.settings.lastBackup=todayIso;touch('settings');const txt=JSON.stringify(S);saveFile('教師手帳_バックアップ_2026_'+todayIso.replace(/-/g,'')+'.json',txt).then(ok=>{if(!ok){const r=document.getElementById('restore');if(r)r.value=txt;toast('保存できないため、下の欄に表示しました。全選択してコピーしてください')}});return}
@@ -3600,7 +3610,7 @@ document.addEventListener('submit',e=>{
     if(n>1)toast(g.title+' を'+k+'日分入れました')}
   else if(t==='yev'){if(!g.title||!g.date)return;const d=clamp(g.date),m=md(d);(m.ev[d]=m.ev[d]||[]).push({time:'',title:g.title,cat:g.cat});touch(mk(d));toast(sd(d)+'に追加しました')}
   else if(t==='kentei'){let n=0;KENTEI_OFF.forEach(([d,tt],i)=>{if(!g['k'+i]||!md(d))return;const m=md(d);(m.ev[d]=m.ev[d]||[]).push({time:'',title:tt,cat:'検定'});touch(mk(d));n++});document.getElementById('modal').classList.remove('on');toast(n?n+'件の英検の日程を入れました':'何も選ばれていません')}
-  else if(t==='prep'){if(!g.date||!g.body)return;const ev=g.ev||g.tn;let n=0;g.body.split('\n').forEach(l=>{const m0=l.match(/^\s*(-?\d+)\s*[:：]\s*(.+)$/);if(!m0)return;let d=add(g.date,-(+m0[1]));for(let z=0;z<14&&+m0[1]>0&&!isSchoolDay(d)&&d>FY_START;z++)d=add(d,-1);if(d<FY_START||d>FY_END)return;S.todos.items.push({id:uid8(),text:ev+'：'+m0[2].trim(),due:d,cat:'校務'});n++});if(g.save){S.todos.prept=S.todos.prept||{};S.todos.prept[g.tn]=g.body}touch('todos');U.prepBody=null;toast(n+'件のToDoを作りました');U.bsub='todo'}
+  else if(t==='prep'){if(!g.date||!g.body)return;const ev=g.ev||g.tn;let n=0;g.body.split('\n').forEach(l=>{const m0=l.match(/^\s*(-?\d+)\s*[:：]\s*(.+)$/);if(!m0)return;let d=add(g.date,-(+m0[1]));const okD=x=>/再開/.test(ev)?(P(x).getDay()%6!==0&&!HOL[x]&&!/-(12-(29|30|31)|01-0[1-3])$/.test(x)):isSchoolDay(x);for(let z=0;z<14&&+m0[1]>0&&!okD(d)&&d>FY_START;z++)d=add(d,-1);if(d<FY_START||d>FY_END)return;S.todos.items.push({id:uid8(),text:ev+'：'+m0[2].trim(),due:d,cat:'校務'});n++});if(g.save){S.todos.prept=S.todos.prept||{};S.todos.prept[g.tn]=g.body}touch('todos');U.prepBody=null;toast(n+'件のToDoを作りました');U.bsub='todo'}
   else if(t==='ckr'){if(!g.title)return;const L=S.lessons.ck||(S.lessons.ck=[]),id=uid8();L.push({id,title:g.title,cls:g.cls||'',n:Math.max(1,Math.min(45,+g.n||30)),cols:(g.cols||'').split(/[、,，\s]+/).filter(Boolean).slice(0,30).map(x=>({id:uid8(),t:x})),v:{}});U.ckOpen=id;touch('lessons')}
   else if(t==='ckcol'){const k=(S.lessons.ck||[]).find(x=>x.id===g.id);if(!k||!g.t)return;g.t.split(/[、,，]+/).filter(Boolean).forEach(x=>k.cols.push({id:uid8(),t:x.trim()}));touch('lessons')}
   else if(t==='cls'){const n=g.name.replace(/[,、，]/g,' ').trim();if(!n)return;const a=classes();if(a.includes(n)){toast('「'+n+'」は登録済みです');return}a.push(n);setClasses(a)}
